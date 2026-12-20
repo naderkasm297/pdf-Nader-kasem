@@ -73,6 +73,10 @@ h2{font-size:19px;display:flex;align-items:center;gap:8px;margin:28px 0 12px}
 .x{position:absolute;top:8px;left:8px;background:var(--hov);border:0;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;color:var(--fg);cursor:pointer}
 .pv{max-height:72vh;overflow:auto;background:var(--hov);border-radius:10px;display:flex;flex-direction:column;gap:8px;padding:8px}.pv canvas{width:100%;display:block;background:#fff;border-radius:4px}.ups{display:flex;flex-wrap:wrap;gap:8px}.ups label{cursor:pointer}
 .mb iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;display:block;background:#000}.hint{margin:0;font-size:13px;color:var(--mut);line-height:1.7}
+.ui{border:1px solid var(--bd2);border-radius:12px;padding:12px;margin-top:10px;background:var(--card)}.uh{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:8px}.uh b{word-break:break-word}.pc{color:var(--lk);font-weight:700}
+.bar{height:10px;border-radius:6px;background:var(--hov);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--btn);transition:width .25s}.bar.ok i{background:#16A34A}.bar.bad i{background:#DC2626}
+.bar.run i{background-image:linear-gradient(45deg,rgba(255,255,255,.3) 25%,transparent 25% 50%,rgba(255,255,255,.3) 50% 75%,transparent 75%);background-size:20px 20px;animation:mv 1s linear infinite}@keyframes mv{to{background-position:20px 0}}
+.st{font-size:13px;margin-top:6px;color:var(--mut)}.bar.ok~.st{color:var(--ok);font-weight:700}.bar.bad~.st{color:#DC2626}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:10px;z-index:30;font-size:14px}.toast.bad{background:#B91C1C}
 </style>
 </head>
@@ -81,7 +85,7 @@ h2{font-size:19px;display:flex;align-items:center;gap:8px;margin:28px 0 12px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,setDoc,getDoc,deleteDoc,onSnapshot,query,where,orderBy,limit,getDocs,getCountFromServer,serverTimestamp,increment,Bytes} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,setDoc,getDoc,getDocFromServer,deleteDoc,onSnapshot,query,where,orderBy,limit,getDocs,getCountFromServer,serverTimestamp,increment,Bytes} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_EMAIL="naderkasm588@gmail.com";
 const SITE="المكتبة";
@@ -106,9 +110,11 @@ async function imgBlob(file,max,q){const bm=await createImageBitmap(file),r=Math
 const vthumb=file=>new Promise(ok=>{const v=document.createElement('video'),u=URL.createObjectURL(file);v.muted=true;v.playsInline=true;v.preload='metadata';v.src=u;const end=r=>{URL.revokeObjectURL(u);ok(r)};setTimeout(()=>end(''),6000);v.onerror=()=>end('');v.onloadedmetadata=()=>{v.currentTime=Math.min(1,(v.duration||2)/2)};v.onseeked=()=>{try{const c=document.createElement('canvas'),r=Math.min(1,480/(v.videoWidth||480));c.width=Math.round(v.videoWidth*r);c.height=Math.round(v.videoHeight*r);c.getContext('2d').drawImage(v,0,0,c.width,c.height);end(c.toDataURL('image/jpeg',.6))}catch{end('')}}});
 const cdoc=(id,i)=>doc(db,'files',id,'chunks',String(i));
 const delChunks=(id,n)=>Promise.all(Array.from({length:n},(_,i)=>deleteDoc(cdoc(id,i)).catch(()=>{})));
-async function putFile(blob,meta,onp){const r0=doc(collection(db,'files')),buf=new Uint8Array(await blob.arrayBuffer()),n=Math.max(1,Math.ceil(buf.length/CH));let done=0;
-try{for(let s=0;s<n;s+=4)await Promise.all(Array.from({length:Math.min(4,n-s)},async(_,k)=>{const i=s+k;await setDoc(cdoc(r0.id,i),{d:Bytes.fromUint8Array(buf.slice(i*CH,(i+1)*CH))});onp(++done/n*100)}));
-await setDoc(r0,{...meta,chunks:n,size:buf.length,createdAt:serverTimestamp()})}catch(x){await delChunks(r0.id,n);throw x}}
+async function putFile(blob,meta,onp){const r0=doc(collection(db,'files')),buf=new Uint8Array(await blob.arrayBuffer()),n=Math.max(1,Math.ceil(buf.length/CH));let done=0;onp(3,`جاري الرفع 0/${n}`);
+try{for(let s=0;s<n;s+=4)await Promise.all(Array.from({length:Math.min(4,n-s)},async(_,k)=>{const i=s+k;await setDoc(cdoc(r0.id,i),{d:Bytes.fromUint8Array(buf.slice(i*CH,(i+1)*CH))});done++;onp(5+done/n*85,`جاري الرفع ${done}/${n}`)}));
+await setDoc(r0,{...meta,chunks:n,size:buf.length,createdAt:serverTimestamp()});onp(94,'جاري التحقق من الحفظ...');
+const [a,z]=await Promise.all([getDocFromServer(r0),getDocFromServer(cdoc(r0.id,n-1))]);if(!a.exists()||!z.exists())throw new Error('لم يتم التحقق من الحفظ');
+onp(100,`تم الرفع والحفظ في Firebase ✓ (${(buf.length/1048576).toFixed(2)} ميجا)`)}catch(x){await delChunks(r0.id,n);deleteDoc(r0).catch(()=>{});throw x}}
 const blobs=new Map(),urls=new Map();
 async function getBlob(f,onp=()=>{}){if(blobs.has(f.id))return blobs.get(f.id);const parts=new Array(f.chunks);let done=0;
 for(let s=0;s<f.chunks;s+=6)await Promise.all(Array.from({length:Math.min(6,f.chunks-s)},async(_,k)=>{const i=s+k,d=await getDoc(cdoc(f.id,i));parts[i]=d.data().d.toUint8Array();onp(++done/f.chunks*100)}));
@@ -171,14 +177,16 @@ async function dl(f){log('download',f);toast('جاري التحميل...');try{c
 
 /* ---------- Admin ---------- */
 const cnt=async(c,t)=>(await getCountFromServer(t?query(collection(db,c),where('type','==',t)):collection(db,c))).data().count;
-async function doUpload(t,fl){const sid=$('#us').value;if(!sid)return toast('اختر المادة أولاً',1);const nm=$('#un').value.trim();
-for(const x of fl){if(x.size>LIM[t]*1048576){toast(`${x.name}: أكبر من ${LIM[t]} ميجا`,1);continue}
-const name=(fl.length===1&&nm)||x.name.replace(/\.[^.]+$/,'');
-const row=document.createElement('div');row.className='pr';row.innerHTML=`<span>${e(name)}</span><progress max="100" value="0"></progress>`;$('#up').append(row);
+async function doUpload(t,fl){if(!navigator.onLine)return toast('لا يوجد اتصال بالإنترنت',1);const sid=$('#us').value;if(!sid)return toast('اختر المادة أولاً',1);const nm=$('#un').value.trim();
+for(const x of fl){const name=(fl.length===1&&nm)||x.name.replace(/\.[^.]+$/,'');
+const row=document.createElement('div');row.className='ui';row.innerHTML=`<div class="uh"><b>${e(name)}</b><span class="pc">0%</span></div><div class="bar run"><i></i></div><div class="st">جاري التجهيز...</div>`;$('#up').prepend(row);
+const set=(p,tx)=>{row.querySelector('i').style.width=p+'%';row.querySelector('.pc').textContent=Math.round(p)+'%';row.querySelector('.st').textContent=tx},bar=row.querySelector('.bar');
+if(x.size>LIM[t]*1048576){bar.className='bar bad';set(0,`الملف أكبر من ${LIM[t]} ميجا`);continue}
 try{let blob=x,mime=x.type,ext=(x.name.match(/\.[^.]+$/)||[''])[0],thumb='';
-if(t==='image'){blob=await imgBlob(x,1600,.82);mime='image/jpeg';ext='.jpg';thumb=await dataUrl(await imgBlob(x,360,.6))}
-else if(t==='video')thumb=await vthumb(x);
-await putFile(blob,{subjectId:sid,type:t,name,mime,ext,thumb},p=>row.lastChild.value=p);row.append(' ✓ تم')}catch(z){row.append(' ✗ فشل');toast(err(z),1)}}
+if(t==='image'){set(2,'جاري ضغط الصورة...');blob=await imgBlob(x,1600,.82);mime='image/jpeg';ext='.jpg';thumb=await dataUrl(await imgBlob(x,360,.6))}
+else if(t==='video'){set(2,'جاري تجهيز الفيديو...');thumb=await vthumb(x)}
+await putFile(blob,{subjectId:sid,type:t,name,mime,ext,thumb},set);bar.className='bar ok';toast('تم رفع الملف ✓ ويظهر الآن للمستخدمين')}
+catch(z){bar.className='bar bad';row.querySelector('.st').textContent='فشل: '+err(z);toast(err(z),1)}}
 $('#un').value=''}
 function adminView(A){const U1=(t,n)=>`<label class="btn up">${ic(t==='pdf'?'pdf':t==='image'?'img':'vid',18)} ${n}<input type="file" hidden multiple accept="${t==='pdf'?'application/pdf':t+'/*'}" data-t="${t}"></label>`;
 A.innerHTML=`<a class="back" href="#">${ic('bk',18)} المواد</a><h1>لوحة التحكم</h1><div class="stats" id="stats"></div>
