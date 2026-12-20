@@ -1,0 +1,119 @@
+المكتبة — منصة ملفات وفيديوهات
+==============================
+
+ملف واحد: index.html (HTML + CSS + JS كلهم جواه).
+المحرك: Firebase — تسجيل دخول برقم التليفون، قاعدة بيانات، وتخزين ملفات.
+
+فيه حاجة واحدة لازم تعرفها قبل ما تبدأ:
+
+  التحقق بيتبعت SMS من Firebase، مش واتساب.
+  واتساب مش بيبعت رسايل إلا من سيرفر عنده مفتاح API مدفوع، ومينفعش يتحط
+  في ملف الويب لأن أي حد يفتح الموقع يشوفه. لو عايز واتساب بعدين، ده
+  محتاج Cloud Function + حساب WhatsApp Business API، والكود هنا جاهز
+  يستقبلها من غير ما نعيد كتابة حاجة.
+
+
+الخطوة ١ — مشروع Firebase
+-------------------------
+1. افتح console.firebase.google.com واعمل مشروع جديد.
+2. من Authentication ← Sign-in method ← فعّل "Phone".
+3. من Project settings ← General ← Your apps ← Web (</>) واعمل تطبيق.
+   هيديك object فيه apiKey و authDomain و projectId وغيرهم.
+4. من Authentication ← Settings ← Authorized domains، ضيف الدومين بتاعك
+   (مثلاً your-app.vercel.app). من غيرها تسجيل الدخول هيفشل.
+
+الخطوة ٢ — حط البيانات في الكود
+--------------------------------
+افتح index.html وابحث عن FIREBASE_CONFIG وحط القيم مكان الـ PASTE_...
+لو سبتها زي ما هي، الموقع هيقولك إنه محتاج البيانات.
+
+الخطوة ٣ — قاعدة البيانات
+--------------------------
+من Firestore Database ← Create database ← ابدأ في "Production mode".
+بعدين من تبويب Rules الصق القواعد دي:
+
+  rules_version = '2';
+  service cloud.firestore {
+    match /databases/{database}/documents {
+      function isSignedIn() { return request.auth != null; }
+      function isAdmin() {
+        return isSignedIn() &&
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      }
+      match /subjects/{doc} {
+        allow read: if isSignedIn();
+        allow write: if isAdmin();
+      }
+      match /items/{doc} {
+        allow read: if isSignedIn();
+        allow write: if isAdmin();
+      }
+      match /settings/site {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+      match /settings/admin {
+        allow read: if true;
+        allow write: if isAdmin() ||
+          !exists(/databases/$(database)/documents/settings/admin);
+      }
+      match /users/{uid} {
+        allow read, write: if isSignedIn() && request.auth.uid == uid;
+      }
+      match /admins/{uid} {
+        allow read: if isSignedIn();
+        allow write: if false;
+      }
+    }
+  }
+
+الخطوة ٤ — خلي حسابك انت الأدمن
+--------------------------------
+1. سجّل دخول الموقع مرة برقمك.
+2. من Firebase ← Authentication ← Users خد الـ UID بتاعك.
+3. من Firestore ← Start collection اسمها admins ← اعمل document بنفس الـ UID
+   وأي حقل، مثلاً { "note": "owner" }.
+
+من اللحظة دي، انت الوحيد اللي يقدر يكتب في قاعدة البيانات.
+كلمة سر لوحة التحكم حماية إضافية للواجهة، لكن الحماية الحقيقية هي القواعد دي.
+
+الخطوة ٥ — رفع الملفات (اختياري)
+---------------------------------
+رفع الملفات محتاج Firebase Storage، والـ Storage بيحتاج خطة Blaze
+(الدفع حسب الاستخدام — الاستخدام الصغير بيكلف تقريباً صفر).
+
+من Storage ← Get started، وبعدين من Rules:
+
+  rules_version = '2';
+  service firebase.storage {
+    match /b/{bucket}/o {
+      match /library/{allPaths=**} {
+        allow read: if request.auth != null;
+        allow write: if request.auth != null &&
+          firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+      }
+    }
+  }
+
+لو مش عايز تفعّل Storage، عادي: في لوحة التحكم فيه خانة "لينك مباشر"،
+حط فيها لينك Google Drive أو أي لينك ملف، وكل حاجة هتشتغل عادي.
+
+الخطوة ٦ — أول دخول للوحة التحكم
+---------------------------------
+أول ما تفتح لوحة التحكم، هتقولك "أول مرة: اكتب كلمة السر اللي عايزها".
+اكتبها على طول بعد النشر، عشان مفيش حد يسبقك ويحطها.
+بعد كده تقدر تغيّرها من الإعدادات في أي وقت، وبتتخزن مشفّرة SHA-256.
+
+الخطوة ٧ — النشر
+-----------------
+ارفع index.html على Vercel أو أي استضافة، وضيف الدومين في
+Authentication ← Authorized domains.
+
+
+أسئلة سريعة
+-----------
+- فين بيانات الأدمن؟ في settings/admin (الـ hash والـ salt بس، مش كلمة السر).
+- الكود فيه eval؟ لأ.
+- بيدعم كام مستخدم؟ Firebase Spark بيسمح بـ ١٠ آلاف عملية قراءة يومياً،
+  كفاية للاستخدام العادي. لو كبر، ارفع الخطة.
+- بيعمل إيه لو النت قطع؟ بيوقف ويقولك، مش بيدّي نتيجة غلط.

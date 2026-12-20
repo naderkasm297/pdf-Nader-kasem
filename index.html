@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#07080C" />
+<meta name="description" content="مكتبة رقمية للمواد والملفات والفيديوهات، مع لوحة تحكم كاملة." />
+<title>المكتبة — منصة الملفات والمواد</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230C0E14'/%3E%3Cpath d='M18 16h12a6 6 0 016 6v26a6 6 0 00-6-6H18z' fill='%235B8DEF'/%3E%3Cpath d='M46 16H34a6 6 0 00-6 6v26a6 6 0 016-6h12z' fill='%2322D3EE' opacity='.85'/%3E%3C/svg%3E" />
+
+<style>
+/* ══════════════════════════════════════════════════════════════════════════
+   المكتبة — Digital library platform
+   Single file. Firebase (Auth · Firestore · Storage).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────── 1. Tokens ─────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  --bg-0: #07080C;
+  --bg-1: #0B0D13;
+  --bg-2: #10131C;
+
+  --surface: #12151F;
+  --surface-2: #171B27;
+  --surface-3: #1D2230;
+
+  --ink: #E9EDF5;
+  --ink-dim: #B7C0D2;
+  --muted: #7C879E;
+
+  --accent: #5B8DEF;
+  --accent-2: #22D3EE;
+  --accent-soft: rgba(91, 141, 239, 0.14);
+  --accent-line: rgba(91, 141, 239, 0.35);
+
+  --ok: #34D399;
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --bad: #F87171;
+  --bad-soft: rgba(248, 113, 113, 0.14);
+
+  --line: rgba(255, 255, 255, 0.075);
+  --line-2: rgba(255, 255, 255, 0.14);
+
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.6);
+
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --topbar-h: 64px;
+}
+
+/* ─────────────────────────── 2. Reset ─────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 700px at 85% -12%, rgba(91, 141, 239, 0.13), transparent 60%),
+    radial-gradient(1000px 600px at 8% 4%, rgba(34, 211, 238, 0.08), transparent 58%),
+    linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: none; cursor: pointer; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; display: block; }
+ul, ol { list-style: none; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+::selection { background: var(--accent-soft); color: var(--ink); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.10); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); background-clip: padding-box; }
+
+/* ─────────────────────────── 3. Primitives ─────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-sm);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  transition: transform 0.12s var(--ease), background 0.18s, border-color 0.18s, opacity 0.18s, box-shadow 0.18s;
+  white-space: nowrap;
+  user-select: none;
+}
+.btn:hover { background: var(--surface-3); border-color: var(--line-2); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #4A7BE0);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(91, 141, 239, 0.28);
+}
+.btn-primary:hover { background: linear-gradient(135deg, #6C9AF5, #5285E8); box-shadow: 0 10px 30px rgba(91, 141, 239, 0.4); }
+
+.btn-danger { background: var(--bad-soft); border-color: rgba(248, 113, 113, 0.3); color: #FCA5A5; }
+.btn-danger:hover { background: rgba(248, 113, 113, 0.22); }
+
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--ink-dim); }
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.04); color: var(--ink); }
+
+.btn-sm { height: 34px; padding: 0 14px; font-size: 0.8rem; border-radius: var(--r-xs); }
+.btn-block { width: 100%; }
+
+.btn-icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--r-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: var(--ink-dim);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+.btn-icon:hover { background: var(--surface-3); color: var(--ink); border-color: var(--line-2); }
+
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-dim); letter-spacing: 0.01em; }
+.field .hint { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 14px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.92rem;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+.input::placeholder, .textarea::placeholder { color: var(--muted); }
+.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: var(--accent-line);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.textarea { min-height: 92px; resize: vertical; line-height: 1.7; }
+.select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237C879E' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 14px center; padding-left: 38px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 30px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-dim);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.chip-accent { color: #A9C2FA; background: var(--accent-soft); border-color: var(--accent-line); }
+.chip-ok { color: #6EE7B7; background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.3); }
+.chip-warn { color: #FCD34D; background: var(--warn-soft); border-color: rgba(251, 191, 36, 0.3); }
+.chip-bad { color: #FCA5A5; background: var(--bad-soft); border-color: rgba(248, 113, 113, 0.3); }
+
+.divider { height: 1px; background: var(--line); margin: 4px 0; }
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.skeleton {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--r-sm);
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ─────────────────────────── 4. Screens ─────────────────────────── */
+.screen { display: none; min-height: 100dvh; }
+.screen.is-active { display: block; animation: screen-in 0.4s var(--ease); }
+@keyframes screen-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 28px);
+}
+
+/* ─────────────────────────── 5. Login ─────────────────────────── */
+.auth {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  background: linear-gradient(180deg, rgba(23, 27, 39, 0.92), rgba(18, 21, 31, 0.96));
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  padding: clamp(24px, 5vw, 38px);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+.auth-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 12px 32px rgba(91, 141, 239, 0.35);
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+}
+.auth-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.auth-sub { color: var(--muted); font-size: 0.88rem; margin-top: 6px; margin-bottom: 26px; line-height: 1.7; }
+.auth-step { display: none; }
+.auth-step.is-active { display: block; animation: screen-in 0.3s var(--ease); }
+.auth-foot { margin-top: 22px; font-size: 0.76rem; color: var(--muted); text-align: center; line-height: 1.8; }
+
+.phone-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
+
+.otp-input {
+  width: 100%;
+  height: 58px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  padding-left: 0.45em;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+.otp-input:focus { outline: none; border-color: var(--accent-line); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+/* ─────────────────────────── 6. Topbar ─────────────────────────── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  background: rgba(11, 13, 19, 0.82);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 28px);
+}
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 1.02rem; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 11px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  font-size: 1rem;
+  box-shadow: 0 6px 18px rgba(91, 141, 239, 0.3);
+}
+.topbar-spacer { flex: 1; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+.search {
+  position: relative;
+  flex: 0 1 320px;
+}
+.search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 40px 0 14px;
+  border-radius: 30px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+.search input:focus { outline: none; border-color: var(--accent-line); background: var(--surface-2); }
+.search .icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.9rem; pointer-events: none; }
+
+/* ─────────────────────────── 7. Library ─────────────────────────── */
+.page { padding: clamp(20px, 4vw, 40px) 0 80px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+.page-title { font-size: clamp(1.4rem, 3.6vw, 1.9rem); font-weight: 800; letter-spacing: -0.02em; }
+.page-sub { color: var(--muted); font-size: 0.88rem; margin-top: 5px; }
+
+.grid-subjects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.subject-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease), border-color 0.2s, box-shadow 0.2s;
+  text-align: right;
+  overflow: hidden;
+}
+.subject-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(400px 120px at 100% 0%, rgba(91, 141, 239, 0.14), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.subject-card:hover { transform: translateY(-3px); border-color: var(--accent-line); box-shadow: var(--shadow-md); }
+.subject-card:hover::before { opacity: 1; }
+
+.subject-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: grid; place-items: center;
+  font-size: 1.25rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: #A9C2FA;
+}
+.subject-name { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.01em; }
+.subject-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.subject-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+
+/* ─────────────────────────── 8. Items ─────────────────────────── */
+.tabs { display: flex; gap: 6px; padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 30px; width: fit-content; max-width: 100%; overflow-x: auto; }
+.tab {
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background 0.18s, color 0.18s;
+}
+.tab:hover { color: var(--ink-dim); }
+.tab.is-active { background: var(--accent-soft); color: #A9C2FA; }
+
+.grid-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.item-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition: transform 0.2s var(--ease), border-color 0.2s, box-shadow 0.2s;
+}
+.item-card:hover { transform: translateY(-2px); border-color: var(--line-2); box-shadow: var(--shadow-md); }
+.item-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, var(--surface-3), var(--surface-2));
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  color: var(--muted);
+  overflow: hidden;
+}
+.item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.item-thumb .badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: rgba(7, 8, 12, 0.78);
+  border: 1px solid var(--line-2);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+}
+.item-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.item-title { font-size: 0.94rem; font-weight: 700; line-height: 1.5; }
+.item-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item-foot { display: flex; gap: 8px; margin-top: 12px; }
+
+.empty {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.empty .em-icon { font-size: 2.4rem; opacity: 0.55; }
+.empty .em-title { font-size: 1rem; font-weight: 700; color: var(--ink-dim); }
+.empty .em-sub { font-size: 0.84rem; max-width: 340px; line-height: 1.8; }
+
+/* ─────────────────────────── 9. Admin ─────────────────────────── */
+.admin-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+.admin-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 24px; overflow-x: auto; }
+.admin-tab {
+  padding: 12px 18px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color 0.18s, border-color 0.18s;
+}
+.admin-tab:hover { color: var(--ink-dim); }
+.admin-tab.is-active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.panel { display: none; }
+.panel.is-active { display: block; animation: screen-in 0.3s var(--ease); }
+
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.form-grid .span-2 { grid-column: 1 / -1; }
+
+.rows { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: border-color 0.18s, background 0.18s;
+}
+.row:hover { border-color: var(--line-2); background: var(--surface-2); }
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-size: 0.9rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+
+.gate-card { max-width: 420px; margin: 8vh auto; }
+
+/* ─────────────────────────── 10. Modal ─────────────────────────── */
+.modal-host {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 5, 8, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.modal-host.is-open { display: flex; animation: fade 0.2s var(--ease); }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 24px;
+  animation: pop 0.28s var(--ease);
+}
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.modal-title { font-size: 1.1rem; font-weight: 800; }
+.modal-body { display: flex; flex-direction: column; gap: 14px; }
+.modal-foot { display: flex; gap: 10px; justify-content: flex-start; margin-top: 22px; }
+
+/* ─────────────────────────── 11. Toast ─────────────────────────── */
+.toast-host {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  z-index: 200;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 30px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-3);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-md);
+  animation: toast-in 0.28s var(--ease), toast-out 0.28s var(--ease) 2.6s forwards;
+}
+.toast.ok { border-color: rgba(52, 211, 153, 0.4); }
+.toast.bad { border-color: rgba(248, 113, 113, 0.45); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(-8px); } }
+
+/* ─────────────────────────── 12. Misc ─────────────────────────── */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  font-size: 0.84rem;
+  line-height: 1.75;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.banner.warn { background: var(--warn-soft); border-color: rgba(251, 191, 36, 0.28); color: #FDE68A; }
+.banner.bad { background: var(--bad-soft); border-color: rgba(248, 113, 113, 0.3); color: #FCA5A5; }
+.banner.ok { background: var(--ok-soft); border-color: rgba(52, 211, 153, 0.28); color: #6EE7B7; }
+
+.mono { font-family: var(--font-mono); font-size: 0.82rem; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.progress { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.progress > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.2s var(--ease); }
+
+/* ─────────────────────────── 13. Responsive ─────────────────────────── */
+@media (max-width: 760px) {
+  .search { flex: 1 1 auto; }
+  .brand span.brand-text { display: none; }
+  .grid-subjects { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .subject-card { padding: 16px; }
+  .grid-items { grid-template-columns: 1fr; }
+  .phone-row { grid-template-columns: 96px 1fr; }
+  .row { flex-wrap: wrap; }
+  .row-actions { width: 100%; justify-content: flex-end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ 1. AUTH ═══════════════════════════ -->
+<section class="screen is-active" id="screen-auth">
+  <div class="auth">
+    <div class="auth-card">
+      <div class="auth-logo">📚</div>
+      <h1 class="auth-title">المكتبة</h1>
+      <p class="auth-sub">سجّل برقم تليفونك، وهيوصلك كود تحقق. بعدها تلاقي كل المواد والملفات والفيديوهات في مكان واحد.</p>
+
+      <!-- step 1: phone -->
+      <div class="auth-step is-active" id="step-phone">
+        <div class="field" style="margin-bottom:16px">
+          <label for="phoneInput">رقم التليفون</label>
+          <div class="phone-row">
+            <input class="input" id="countryCode" value="+20" inputmode="tel" aria-label="كود الدولة" />
+            <input class="input" id="phoneInput" type="tel" inputmode="tel" placeholder="10 1234 5678" aria-label="رقم التليفون" autocomplete="tel-national" />
+          </div>
+          <span class="hint">هنبعتلك كود من ٦ أرقام على الرقم ده.</span>
+        </div>
+
+        <div id="recaptchaHost" class="hidden"></div>
+
+        <button class="btn btn-primary btn-block" id="sendCodeBtn" type="button">ابعت الكود</button>
+
+        <div class="banner bad hidden" id="phoneError" style="margin-top:14px"></div>
+      </div>
+
+      <!-- step 2: otp -->
+      <div class="auth-step" id="step-otp">
+        <div class="field" style="margin-bottom:16px">
+          <label for="otpInput">كود التحقق</label>
+          <input class="otp-input" id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="——————" autocomplete="one-time-code" aria-label="كود التحقق" />
+          <span class="hint" id="otpHint"></span>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="verifyBtn" type="button">تأكيد ودخول</button>
+        <button class="btn btn-ghost btn-block" id="backToPhoneBtn" type="button" style="margin-top:10px">تغيير الرقم</button>
+
+        <div class="banner bad hidden" id="otpError" style="margin-top:14px"></div>
+      </div>
+
+      <p class="auth-foot">بالدخول انت موافق على إن بياناتك (رقمك واسمك) بتتخزن عشان تقدر تدخل تاني.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 2. LIBRARY ═══════════════════════════ -->
+<section class="screen" id="screen-library">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">📚</span>
+        <span class="brand-text">المكتبة</span>
+      </div>
+
+      <div class="search">
+        <span class="icon">🔍</span>
+        <input id="searchInput" type="search" placeholder="ابحث عن مادة أو ملف…" aria-label="بحث" />
+      </div>
+
+      <div class="topbar-spacer"></div>
+
+      <div class="topbar-actions">
+        <button class="btn-icon" id="adminBtn" type="button" title="لوحة التحكم" aria-label="لوحة التحكم">⚙️</button>
+        <button class="btn-icon" id="logoutBtn" type="button" title="خروج" aria-label="خروج">↩</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap page">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">المواد</h1>
+        <p class="page-sub" id="librarySub">اختار مادة عشان تشوف ملفاتها وفيديوهاتها.</p>
+      </div>
+      <div id="userChipWrap"></div>
+    </div>
+
+    <div class="grid-subjects" id="subjectsGrid"></div>
+
+    <div class="empty hidden" id="subjectsEmpty">
+      <div class="em-icon">📂</div>
+      <div class="em-title">مفيش مواد لسه</div>
+      <div class="em-sub">أول ما الأدمن يضيف مادة، هتلاقيها هنا على طول.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 3. SUBJECT ═══════════════════════════ -->
+<section class="screen" id="screen-subject">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="btn-icon" id="backToLibraryBtn" type="button" title="رجوع" aria-label="رجوع">→</button>
+      <div class="brand">
+        <span class="brand-mark" id="subjectMark">📘</span>
+        <span class="brand-text" id="subjectCrumb">المادة</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <button class="btn-icon" id="adminBtn2" type="button" title="لوحة التحكم" aria-label="لوحة التحكم">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap page">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title" id="subjectTitle">—</h1>
+        <p class="page-sub" id="subjectDesc"></p>
+      </div>
+      <div class="tabs" id="subjectTabs">
+        <button class="tab is-active" data-kind="pdf" type="button">📄 PDF</button>
+        <button class="tab" data-kind="video" type="button">🎬 فيديو</button>
+        <button class="tab" data-kind="image" type="button">🖼️ صور</button>
+      </div>
+    </div>
+
+    <div class="grid-items" id="itemsGrid"></div>
+
+    <div class="empty hidden" id="itemsEmpty">
+      <div class="em-icon">📭</div>
+      <div class="em-title">مفيش حاجة هنا لسه</div>
+      <div class="em-sub">المادة دي مفيهاش ملفات من النوع ده لحد دلوقتي.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 4. ADMIN ═══════════════════════════ -->
+<section class="screen" id="screen-admin">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="btn-icon" id="adminBackBtn" type="button" title="رجوع" aria-label="رجوع">→</button>
+      <div class="brand">
+        <span class="brand-mark">⚙️</span>
+        <span class="brand-text">لوحة التحكم</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm hidden" id="adminLockBtn" type="button">🔒 قفل</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap page">
+
+    <!-- gate -->
+    <div id="adminGate">
+      <div class="card gate-card" style="padding:28px">
+        <div class="auth-logo" style="margin-bottom:16px">🔐</div>
+        <h2 style="font-size:1.2rem;font-weight:800">كلمة سر الأدمن</h2>
+        <p class="muted" style="font-size:0.85rem;margin:6px 0 20px;line-height:1.8">مفيش حد يدخل هنا من غير الكلمة دي.</p>
+
+        <div class="field" style="margin-bottom:14px">
+          <label for="adminPass">كلمة السر</label>
+          <input class="input" id="adminPass" type="password" autocomplete="current-password" placeholder="••••••••" />
+        </div>
+
+        <button class="btn btn-primary btn-block" id="adminUnlockBtn" type="button">دخول</button>
+        <div class="banner bad hidden" id="adminGateError" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <!-- dashboard -->
+    <div id="adminDash" class="hidden">
+      <div class="admin-head">
+        <div>
+          <h1 class="page-title">لوحة التحكم</h1>
+          <p class="page-sub">أضف وعدّل وامسح المواد والملفات والفيديوهات.</p>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab is-active" data-panel="subjects" type="button">المواد</button>
+        <button class="admin-tab" data-panel="items" type="button">الملفات والفيديوهات</button>
+        <button class="admin-tab" data-panel="settings" type="button">الإعدادات</button>
+      </div>
+
+      <!-- ── panel: subjects ── -->
+      <div class="panel is-active" id="panel-subjects">
+        <div class="card" style="padding:20px">
+          <h3 style="font-size:0.98rem;font-weight:800;margin-bottom:14px">إضافة مادة</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="subjName">اسم المادة</label>
+              <input class="input" id="subjName" placeholder="مثال: ميكانيكا الموائع" />
+            </div>
+            <div class="field">
+              <label for="subjIcon">الأيقونة</label>
+              <input class="input" id="subjIcon" placeholder="📘" maxlength="4" />
+            </div>
+            <div class="field span-2">
+              <label for="subjDesc">وصف قصير</label>
+              <input class="input" id="subjDesc" placeholder="سطر واحد يوضح المادة" />
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn btn-primary" id="addSubjectBtn" type="button">إضافة المادة</button>
+          </div>
+        </div>
+
+        <div class="rows" id="adminSubjectsList"></div>
+      </div>
+
+      <!-- ── panel: items ── -->
+      <div class="panel" id="panel-items">
+        <div class="card" style="padding:20px">
+          <h3 style="font-size:0.98rem;font-weight:800;margin-bottom:14px">إضافة ملف / فيديو / صورة</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="itemSubject">المادة</label>
+              <select class="select" id="itemSubject"></select>
+            </div>
+            <div class="field">
+              <label for="itemType">النوع</label>
+              <select class="select" id="itemType">
+                <option value="pdf">PDF</option>
+                <option value="video">فيديو</option>
+                <option value="image">صورة</option>
+              </select>
+            </div>
+            <div class="field span-2">
+              <label for="itemTitle">اسم الملف</label>
+              <input class="input" id="itemTitle" placeholder="مثال: محاضرة ٣ — الضغط" />
+            </div>
+            <div class="field span-2">
+              <label for="itemDesc">وصف (اختياري)</label>
+              <input class="input" id="itemDesc" placeholder="تفاصيل قصيرة" />
+            </div>
+            <div class="field span-2">
+              <label for="itemFile">ارفع الملف</label>
+              <input class="input" id="itemFile" type="file" accept=".pdf,video/*,image/*" />
+              <span class="hint">أو سيب الملف فاضي وحط لينك مباشر تحت.</span>
+            </div>
+            <div class="field span-2">
+              <label for="itemUrl">لينك مباشر (بديل عن الرفع)</label>
+              <input class="input" id="itemUrl" placeholder="https://…" dir="ltr" />
+            </div>
+          </div>
+
+          <div class="progress hidden" id="uploadProgress" style="margin-top:16px"><i></i></div>
+
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="addItemBtn" type="button">إضافة</button>
+            <button class="btn btn-ghost hidden" id="cancelItemEditBtn" type="button">إلغاء التعديل</button>
+          </div>
+        </div>
+
+        <div class="rows" id="adminItemsList"></div>
+      </div>
+
+      <!-- ── panel: settings ── -->
+      <div class="panel" id="panel-settings">
+        <div class="card" style="padding:20px;margin-bottom:16px">
+          <h3 style="font-size:0.98rem;font-weight:800;margin-bottom:14px">تغيير كلمة سر الأدمن</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="newPass">كلمة السر الجديدة</label>
+              <input class="input" id="newPass" type="password" autocomplete="new-password" placeholder="••••••••" />
+            </div>
+            <div class="field">
+              <label for="newPass2">تأكيد كلمة السر</label>
+              <input class="input" id="newPass2" type="password" autocomplete="new-password" placeholder="••••••••" />
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn btn-primary" id="changePassBtn" type="button">حفظ كلمة السر</button>
+          </div>
+          <p class="hint" style="margin-top:12px">الكلمة بتتخزن مشفّرة (SHA-256)، مش نص عادي.</p>
+        </div>
+
+        <div class="card" style="padding:20px;margin-bottom:16px">
+          <h3 style="font-size:0.98rem;font-weight:800;margin-bottom:14px">بيانات الموقع</h3>
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="siteTitle">اسم الموقع</label>
+              <input class="input" id="siteTitle" placeholder="المكتبة" />
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn btn-primary" id="saveSiteBtn" type="button">حفظ</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:20px;border-color:rgba(248,113,113,.28)">
+          <h3 style="font-size:0.98rem;font-weight:800;margin-bottom:8px;color:#FCA5A5">منطقة الخطر</h3>
+          <p class="muted" style="font-size:0.82rem;line-height:1.8;margin-bottom:14px">مسح كل المواد والملفات من قاعدة البيانات. مش هينفع ترجع.</p>
+          <button class="btn btn-danger" id="wipeBtn" type="button">مسح كل البيانات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ 5. MODAL + TOASTS ═══════════════════════════ -->
+<div class="modal-host" id="modalHost">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 class="modal-title" id="modalTitle">تأكيد</h3>
+      <button class="btn-icon" id="modalCloseBtn" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+<script type="module">
+/* ══════════════════════════════════════════════════════════════════════════
+   المكتبة — application logic
+   Firebase Auth (phone) · Firestore · Storage
+   ══════════════════════════════════════════════════════════════════════════ */
+
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {
+  getAuth,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+  onAuthStateChanged,
+  signOut
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  serverTimestamp,
+  writeBatch
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import {
+  getStorage,
+  ref as storageRef,
+  uploadBytesResumable,
+  getDownloadURL,
+  deleteObject
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js';
+
+/* ──────────────────────────────────────────────────────────────────────────
+   1. CONFIG  ←  الحاجة الوحيدة اللي لازم تعدّلها
+   ────────────────────────────────────────────────────────────────────────── */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyDSepBKMWIIQ58YB-ZPjPxQaY64iIo5fJY',
+  authDomain: 'librery-app-c28a6.firebaseapp.com',
+  projectId: 'librery-app-c28a6',
+  storageBucket: 'librery-app-c28a6.firebasestorage.app',
+  messagingSenderId: '968693714100',
+  appId: '1:968693714100:web:92363bc36eb175b8851be1'
+};
+
+const IS_CONFIGURED = FIREBASE_CONFIG.apiKey !== 'PASTE_API_KEY' && FIREBASE_CONFIG.projectId !== 'PASTE_PROJECT_ID';
+
+const DEFAULT_SITE_TITLE = 'المكتبة';
+const KIND_LABEL = { pdf: 'PDF', video: 'فيديو', image: 'صورة' };
+const KIND_ICON = { pdf: '📄', video: '🎬', image: '🖼️' };
+const MAX_UPLOAD_MB = 60;
+
+/* ──────────────────────────────────────────────────────────────────────────
+   2. State
+   ────────────────────────────────────────────────────────────────────────── */
+const state = {
+  user: null,
+  subjects: [],
+  items: [],
+  currentSubject: null,
+  currentKind: 'pdf',
+  search: '',
+  adminUnlocked: false,
+  editingItemId: null,
+  siteTitle: DEFAULT_SITE_TITLE,
+  unsubSubjects: null,
+  unsubItems: null,
+  unsubSite: null
+};
+
+let app = null;
+let auth = null;
+let db = null;
+let storage = null;
+let recaptchaVerifier = null;
+let confirmationResult = null;
+
+/* ──────────────────────────────────────────────────────────────────────────
+   3. Tiny helpers
+   ────────────────────────────────────────────────────────────────────────── */
+const $ = (id) => document.getElementById(id);
+const qs = (sel, root = document) => root.querySelector(sel);
+const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function toast(message, tone = '') {
+  const host = $('toastHost');
+  const node = document.createElement('div');
+  node.className = 'toast ' + tone;
+  node.textContent = message;
+  host.appendChild(node);
+  setTimeout(() => node.remove(), 3200);
+}
+
+function showError(node, message) {
+  if (!node) return;
+  node.textContent = message;
+  node.classList.remove('hidden');
+}
+
+function clearError(node) {
+  if (!node) return;
+  node.textContent = '';
+  node.classList.add('hidden');
+}
+
+function showScreen(id) {
+  qsa('.screen').forEach((s) => s.classList.toggle('is-active', s.id === id));
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+}
+
+function formatDate(value) {
+  if (!value) return '';
+  let date;
+  if (typeof value.toDate === 'function') date = value.toDate();
+  else if (value instanceof Date) date = value;
+  else if (typeof value === 'number') date = new Date(value);
+  else return '';
+  if (isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function prettyBytes(bytes) {
+  if (!bytes && bytes !== 0) return '';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let index = 0;
+  let value = Number(bytes);
+  while (value >= 1024 && index < units.length - 1) {
+    value /= 1024;
+    index += 1;
+  }
+  return value.toFixed(index === 0 ? 0 : 1) + ' ' + units[index];
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   4. Modal
+   ────────────────────────────────────────────────────────────────────────── */
+function openModal({ title, bodyHtml, confirmLabel = 'تأكيد', tone = 'primary', onConfirm }) {
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = bodyHtml;
+  const foot = $('modalFoot');
+  foot.innerHTML = '';
+
+  const cancel = document.createElement('button');
+  cancel.className = 'btn btn-ghost';
+  cancel.type = 'button';
+  cancel.textContent = 'إلغاء';
+  cancel.addEventListener('click', closeModal);
+  foot.appendChild(cancel);
+
+  if (onConfirm) {
+    const confirm = document.createElement('button');
+    confirm.className = 'btn ' + (tone === 'danger' ? 'btn-danger' : 'btn-primary');
+    confirm.type = 'button';
+    confirm.textContent = confirmLabel;
+    confirm.addEventListener('click', async () => {
+      confirm.disabled = true;
+      try {
+        await onConfirm();
+        closeModal();
+      } catch (error) {
+        confirm.disabled = false;
+        toast(error.message || 'حصلت مشكلة', 'bad');
+      }
+    });
+    foot.appendChild(confirm);
+  }
+
+  $('modalHost').classList.add('is-open');
+}
+
+function closeModal() {
+  $('modalHost').classList.remove('is-open');
+  $('modalBody').innerHTML = '';
+}
+
+$('modalCloseBtn').addEventListener('click', closeModal);
+$('modalHost').addEventListener('click', (event) => {
+  if (event.target === $('modalHost')) closeModal();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && $('modalHost').classList.contains('is-open')) closeModal();
+});
+
+/* ──────────────────────────────────────────────────────────────────────────
+   5. Password hashing (SHA-256 + salt)
+   ────────────────────────────────────────────────────────────────────────── */
+function randomSalt() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function sha256(text) {
+  const data = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hashPassword(password, salt) {
+  return sha256(salt + '::' + password + '::library');
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   6. Boot
+   ────────────────────────────────────────────────────────────────────────── */
+function boot() {
+  if (!IS_CONFIGURED) {
+    showError($('phoneError'), 'لسه محتاج تحط بيانات Firebase في أول الكود (FIREBASE_CONFIG). من غيرها الموقع مش هيشتغل.');
+    $('sendCodeBtn').disabled = true;
+    return;
+  }
+
+  app = initializeApp(FIREBASE_CONFIG);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  storage = getStorage(app);
+
+  auth.languageCode = 'ar';
+  recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptchaHost', { size: 'invisible' });
+
+  onAuthStateChanged(auth, (user) => {
+    state.user = user;
+    if (user) {
+      ensureUserDoc(user);
+      showScreen('screen-library');
+      startLiveData();
+      renderUserChip();
+    } else {
+      stopLiveData();
+      showScreen('screen-auth');
+    }
+  });
+
+  bindAuthUi();
+  bindLibraryUi();
+  bindAdminUi();
+  loadSiteTitle();
+}
+
+async function ensureUserDoc(user) {
+  try {
+    const userRef = doc(db, 'users', user.uid);
+    const snapshot = await getDoc(userRef);
+    if (!snapshot.exists()) {
+      await setDoc(userRef, {
+        phone: user.phoneNumber || '',
+        createdAt: serverTimestamp(),
+        lastSeen: serverTimestamp()
+      });
+    } else {
+      await updateDoc(userRef, { lastSeen: serverTimestamp() });
+    }
+  } catch (error) {
+    /* reading users may be restricted — not fatal */
+  }
+}
+
+function renderUserChip() {
+  const wrap = $('userChipWrap');
+  if (!wrap) return;
+  if (!state.user) {
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.innerHTML = '<span class="chip chip-accent">📱 ' + esc(state.user.phoneNumber || '') + '</span>';
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   7. Auth UI
+   ────────────────────────────────────────────────────────────────────────── */
+function bindAuthUi() {
+  $('sendCodeBtn').addEventListener('click', sendCode);
+  $('verifyBtn').addEventListener('click', verifyCode);
+  $('backToPhoneBtn').addEventListener('click', () => {
+    $('step-otp').classList.remove('is-active');
+    $('step-phone').classList.add('is-active');
+    clearError($('otpError'));
+  });
+  $('otpInput').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') verifyCode();
+  });
+  $('phoneInput').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') sendCode();
+  });
+}
+
+function fullPhone() {
+  const code = $('countryCode').value.trim().replace(/\s+/g, '');
+  const number = $('phoneInput').value.trim().replace(/[\s\-()]/g, '').replace(/^0+/, '');
+  return code + number;
+}
+
+async function sendCode() {
+  clearError($('phoneError'));
+  const phone = fullPhone();
+
+  if (phone.replace(/\D/g, '').length < 10) {
+    showError($('phoneError'), 'اكتب رقم تليفون صحيح بالكود الدولي.');
+    return;
+  }
+
+  const button = $('sendCodeBtn');
+  button.disabled = true;
+  button.innerHTML = '<span class="spinner"></span> بنبعت…';
+
+  try {
+    confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
+    $('otpHint').textContent = 'بعتنالك كود على ' + phone;
+    $('step-phone').classList.remove('is-active');
+    $('step-otp').classList.add('is-active');
+    $('otpInput').value = '';
+    $('otpInput').focus();
+  } catch (error) {
+    showError($('phoneError'), translateAuthError(error));
+    try { recaptchaVerifier.clear(); } catch (e) { /* ignore */ }
+    recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptchaHost', { size: 'invisible' });
+  } finally {
+    button.disabled = false;
+    button.textContent = 'ابعت الكود';
+  }
+}
+
+async function verifyCode() {
+  clearError($('otpError'));
+  const code = $('otpInput').value.trim();
+
+  if (code.length < 4) {
+    showError($('otpError'), 'اكتب الكود اللي وصلك.');
+    return;
+  }
+  if (!confirmationResult) {
+    showError($('otpError'), 'اطلب الكود تاني الأول.');
+    return;
+  }
+
+  const button = $('verifyBtn');
+  button.disabled = true;
+  button.innerHTML = '<span class="spinner"></span> بنتحقق…';
+
+  try {
+    await confirmationResult.confirm(code);
+    confirmationResult = null;
+    toast('أهلاً بيك 👋', 'ok');
+  } catch (error) {
+    showError($('otpError'), translateAuthError(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = 'تأكيد ودخول';
+  }
+}
+
+function translateAuthError(error) {
+  const code = (error && error.code) || '';
+  const map = {
+    'auth/invalid-phone-number': 'الرقم مش صح. اتأكد من الكود الدولي.',
+    'auth/too-many-requests': 'محاولات كتير. استنى شوية وجرب تاني.',
+    'auth/invalid-verification-code': 'الكود غلط. راجعه وجرب تاني.',
+    'auth/code-expired': 'الكود انتهت صلاحيته. اطلب واحد جديد.',
+    'auth/quota-exceeded': 'تجاوزنا الحد المسموح من الرسايل النهاردة.',
+    'auth/captcha-check-failed': 'التحقق الأمني فشل. حدّث الصفحة وجرب تاني.',
+    'auth/operation-not-allowed': 'تسجيل الدخول بالرقم مش مفعّل في Firebase.',
+    'auth/unauthorized-domain': 'الدومين ده مش مضاف في Firebase → Authentication → Settings → Authorized domains.'
+  };
+  return map[code] || (error && error.message) || 'حصلت مشكلة، جرب تاني.';
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   8. Live data
+   ────────────────────────────────────────────────────────────────────────── */
+function startLiveData() {
+  stopLiveData();
+
+  state.unsubSubjects = onSnapshot(
+    query(collection(db, 'subjects'), orderBy('createdAt', 'desc')),
+    (snapshot) => {
+      state.subjects = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderSubjects();
+      renderAdminSubjects();
+      fillSubjectSelect();
+    },
+    (error) => toast('مشكلة في تحميل المواد: ' + error.message, 'bad')
+  );
+
+  state.unsubItems = onSnapshot(
+    query(collection(db, 'items'), orderBy('createdAt', 'desc')),
+    (snapshot) => {
+      state.items = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderItems();
+      renderAdminItems();
+    },
+    (error) => toast('مشكلة في تحميل الملفات: ' + error.message, 'bad')
+  );
+}
+
+function stopLiveData() {
+  [state.unsubSubjects, state.unsubItems, state.unsubSite].forEach((fn) => {
+    if (typeof fn === 'function') fn();
+  });
+  state.unsubSubjects = null;
+  state.unsubItems = null;
+  state.unsubSite = null;
+}
+
+async function loadSiteTitle() {
+  if (!IS_CONFIGURED) return;
+  try {
+    const snapshot = await getDoc(doc(db, 'settings', 'site'));
+    if (snapshot.exists() && snapshot.data().title) {
+      state.siteTitle = snapshot.data().title;
+      applySiteTitle();
+    }
+  } catch (error) {
+    /* public read may be denied — the default title stays */
+  }
+}
+
+function applySiteTitle() {
+  document.title = state.siteTitle + ' — منصة الملفات والمواد';
+  const brandTexts = qsa('.brand-text');
+  if (brandTexts[0]) brandTexts[0].textContent = state.siteTitle;
+  const input = $('siteTitle');
+  if (input) input.value = state.siteTitle;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   9. Library rendering
+   ────────────────────────────────────────────────────────────────────────── */
+function bindLibraryUi() {
+  $('searchInput').addEventListener('input', (event) => {
+    state.search = event.target.value.trim().toLowerCase();
+    renderSubjects();
+  });
+
+  $('logoutBtn').addEventListener('click', async () => {
+    await signOut(auth);
+    toast('خرجت');
+  });
+
+  $('backToLibraryBtn').addEventListener('click', () => {
+    state.currentSubject = null;
+    showScreen('screen-library');
+  });
+
+  qsa('#subjectTabs .tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      qsa('#subjectTabs .tab').forEach((t) => t.classList.remove('is-active'));
+      tab.classList.add('is-active');
+      state.currentKind = tab.getAttribute('data-kind');
+      renderItems();
+    });
+  });
+}
+
+function countItems(subjectId, kind) {
+  return state.items.filter((item) => item.subjectId === subjectId && (!kind || item.type === kind)).length;
+}
+
+function renderSubjects() {
+  const grid = $('subjectsGrid');
+  const empty = $('subjectsEmpty');
+  if (!grid) return;
+
+  const term = state.search;
+  const list = state.subjects.filter((subject) => {
+    if (!term) return true;
+    return (
+      String(subject.name || '').toLowerCase().includes(term) ||
+      String(subject.description || '').toLowerCase().includes(term)
+    );
+  });
+
+  grid.innerHTML = '';
+
+  if (!list.length) {
+    empty.classList.remove('hidden');
+    empty.querySelector('.em-title').textContent = term ? 'مفيش نتايج' : 'مفيش مواد لسه';
+    empty.querySelector('.em-sub').textContent = term
+      ? 'جرّب كلمة تانية.'
+      : 'أول ما الأدمن يضيف مادة، هتلاقيها هنا على طول.';
+    return;
+  }
+
+  empty.classList.add('hidden');
+
+  list.forEach((subject) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'subject-card';
+    card.addEventListener('click', () => openSubject(subject));
+
+    const pdfs = countItems(subject.id, 'pdf');
+    const videos = countItems(subject.id, 'video');
+    const images = countItems(subject.id, 'image');
+
+    card.innerHTML =
+      '<div class="subject-icon">' + esc(subject.icon || '📘') + '</div>' +
+      '<div class="subject-name">' + esc(subject.name || 'بدون اسم') + '</div>' +
+      '<div class="subject-desc">' + esc(subject.description || 'مفيش وصف') + '</div>' +
+      '<div class="subject-meta">' +
+        '<span class="chip">📄 ' + pdfs + '</span>' +
+        '<span class="chip">🎬 ' + videos + '</span>' +
+        (images ? '<span class="chip">🖼️ ' + images + '</span>' : '') +
+      '</div>';
+
+    grid.appendChild(card);
+  });
+}
+
+function openSubject(subject) {
+  state.currentSubject = subject;
+  state.currentKind = 'pdf';
+  qsa('#subjectTabs .tab').forEach((t) => t.classList.toggle('is-active', t.getAttribute('data-kind') === 'pdf'));
+
+  $('subjectTitle').textContent = subject.name || 'بدون اسم';
+  $('subjectDesc').textContent = subject.description || '';
+  $('subjectCrumb').textContent = subject.name || 'المادة';
+  $('subjectMark').textContent = subject.icon || '📘';
+
+  renderItems();
+  showScreen('screen-subject');
+}
+
+function renderItems() {
+  const grid = $('itemsGrid');
+  const empty = $('itemsEmpty');
+  if (!grid) return;
+
+  const subject = state.currentSubject;
+  const list = subject
+    ? state.items.filter((item) => item.subjectId === subject.id && item.type === state.currentKind)
+    : [];
+
+  grid.innerHTML = '';
+
+  if (!list.length) {
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  list.forEach((item) => {
+    const card = document.createElement('article');
+    card.className = 'item-card';
+
+    const thumb = document.createElement('div');
+    thumb.className = 'item-thumb';
+    if (item.type === 'image' && item.url) {
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.src = item.url;
+      img.alt = item.title || '';
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = KIND_ICON[item.type] || '📄';
+    }
+
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = KIND_LABEL[item.type] || item.type;
+    thumb.appendChild(badge);
+
+    const body = document.createElement('div');
+    body.className = 'item-body';
+    body.innerHTML =
+      '<h3 class="item-title">' + esc(item.title || 'بدون اسم') + '</h3>' +
+      (item.description ? '<p class="item-desc">' + esc(item.description) + '</p>' : '') +
+      '<div class="item-foot"></div>';
+
+    const foot = qs('.item-foot', body);
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'btn btn-primary btn-sm';
+    openBtn.textContent = 'فتح';
+    openBtn.addEventListener('click', () => openItem(item));
+    foot.appendChild(openBtn);
+
+    if (item.url) {
+      const downloadBtn = document.createElement('a');
+      downloadBtn.className = 'btn btn-ghost btn-sm';
+      downloadBtn.textContent = 'تحميل';
+      downloadBtn.href = item.url;
+      downloadBtn.target = '_blank';
+      downloadBtn.rel = 'noopener';
+      downloadBtn.setAttribute('download', '');
+      foot.appendChild(downloadBtn);
+    }
+
+    card.appendChild(thumb);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+}
+
+function openItem(item) {
+  if (!item.url) {
+    toast('الملف ده ملوش لينك', 'bad');
+    return;
+  }
+
+  if (item.type === 'image') {
+    openModal({
+      title: item.title || 'صورة',
+      bodyHtml: '<img src="' + esc(item.url) + '" alt="' + esc(item.title || '') + '" style="width:100%;border-radius:14px" />',
+      confirmLabel: '',
+      onConfirm: null
+    });
+    qsa('#modalFoot .btn').forEach((b) => { if (b.textContent === 'إلغاء') b.textContent = 'إغلاق'; });
+    return;
+  }
+
+  if (item.type === 'video') {
+    openModal({
+      title: item.title || 'فيديو',
+      bodyHtml:
+        '<video src="' + esc(item.url) + '" controls playsinline style="width:100%;border-radius:14px;background:#000"></video>' +
+        (item.description ? '<p class="muted" style="font-size:.84rem;line-height:1.8">' + esc(item.description) + '</p>' : ''),
+      confirmLabel: '',
+      onConfirm: null
+    });
+    qsa('#modalFoot .btn').forEach((b) => { if (b.textContent === 'إلغاء') b.textContent = 'إغلاق'; });
+    return;
+  }
+
+  window.open(item.url, '_blank', 'noopener');
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   10. Admin — gate
+   ────────────────────────────────────────────────────────────────────────── */
+function bindAdminUi() {
+  $('adminBtn').addEventListener('click', openAdmin);
+  $('adminBtn2').addEventListener('click', openAdmin);
+  $('adminBackBtn').addEventListener('click', () => {
+    if (state.currentSubject) showScreen('screen-subject');
+    else showScreen('screen-library');
+  });
+
+  $('adminUnlockBtn').addEventListener('click', unlockAdmin);
+  $('adminPass').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') unlockAdmin();
+  });
+
+  $('adminLockBtn').addEventListener('click', () => {
+    state.adminUnlocked = false;
+    $('adminDash').classList.add('hidden');
+    $('adminGate').classList.remove('hidden');
+    $('adminLockBtn').classList.add('hidden');
+    $('adminPass').value = '';
+    toast('اتقفلت لوحة التحكم');
+  });
+
+  qsa('.admin-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      qsa('.admin-tab').forEach((t) => t.classList.remove('is-active'));
+      tab.classList.add('is-active');
+      const name = tab.getAttribute('data-panel');
+      qsa('.panel').forEach((p) => p.classList.toggle('is-active', p.id === 'panel-' + name));
+    });
+  });
+
+  $('addSubjectBtn').addEventListener('click', addSubject);
+  $('addItemBtn').addEventListener('click', saveItem);
+  $('cancelItemEditBtn').addEventListener('click', resetItemForm);
+  $('changePassBtn').addEventListener('click', changeAdminPassword);
+  $('saveSiteBtn').addEventListener('click', saveSiteTitle);
+  $('wipeBtn').addEventListener('click', wipeData);
+}
+
+async function openAdmin() {
+  showScreen('screen-admin');
+
+  if (state.adminUnlocked) {
+    $('adminGate').classList.add('hidden');
+    $('adminDash').classList.remove('hidden');
+    $('adminLockBtn').classList.remove('hidden');
+    renderAdminSubjects();
+    renderAdminItems();
+    return;
+  }
+
+  $('adminGate').classList.remove('hidden');
+  $('adminDash').classList.add('hidden');
+  $('adminLockBtn').classList.add('hidden');
+  clearError($('adminGateError'));
+
+  const snapshot = await getAdminSettings();
+  if (snapshot && snapshot.firstTime) {
+    $('adminGateError').classList.remove('hidden');
+    $('adminGateError').className = 'banner warn';
+    $('adminGateError').textContent = 'أول مرة: اكتب كلمة السر اللي عايزها، وهتتحفظ. بعد كده مش هتدخل غير بيها.';
+  }
+}
+
+async function getAdminSettings() {
+  try {
+    const snapshot = await getDoc(doc(db, 'settings', 'admin'));
+    if (!snapshot.exists()) return { firstTime: true };
+    return { firstTime: false, ...snapshot.data() };
+  } catch (error) {
+    return { firstTime: true, error };
+  }
+}
+
+async function unlockAdmin() {
+  clearError($('adminGateError'));
+  const password = $('adminPass').value;
+
+  if (!password || password.length < 4) {
+    showError($('adminGateError'), 'كلمة السر لازم ٤ حروف على الأقل.');
+    return;
+  }
+
+  const button = $('adminUnlockBtn');
+  button.disabled = true;
+  button.innerHTML = '<span class="spinner"></span> بنتحقق…';
+
+  try {
+    const settings = await getAdminSettings();
+
+    if (settings.firstTime) {
+      const salt = randomSalt();
+      const hash = await hashPassword(password, salt);
+      await setDoc(doc(db, 'settings', 'admin'), { hash, salt, updatedAt: serverTimestamp() });
+      toast('اتظبطت كلمة السر ✅', 'ok');
+    } else {
+      const hash = await hashPassword(password, settings.salt || '');
+      if (hash !== settings.hash) {
+        showError($('adminGateError'), 'كلمة السر غلط.');
+        return;
+      }
+    }
+
+    state.adminUnlocked = true;
+    $('adminGate').classList.add('hidden');
+    $('adminDash').classList.remove('hidden');
+    $('adminLockBtn').classList.remove('hidden');
+    $('adminPass').value = '';
+    renderAdminSubjects();
+    renderAdminItems();
+  } catch (error) {
+    showError($('adminGateError'), 'مش قادر أتحقق: ' + (error.message || 'خطأ غير معروف'));
+  } finally {
+    button.disabled = false;
+    button.textContent = 'دخول';
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   11. Admin — subjects
+   ────────────────────────────────────────────────────────────────────────── */
+async function addSubject() {
+  const name = $('subjName').value.trim();
+  const icon = $('subjIcon').value.trim() || '📘';
+  const description = $('subjDesc').value.trim();
+
+  if (!name) {
+    toast('اكتب اسم المادة', 'bad');
+    return;
+  }
+
+  const button = $('addSubjectBtn');
+  button.disabled = true;
+
+  try {
+    await addDoc(collection(db, 'subjects'), {
+      name,
+      icon,
+      description,
+      createdAt: serverTimestamp()
+    });
+    $('subjName').value = '';
+    $('subjDesc').value = '';
+    $('subjIcon').value = '';
+    toast('اتضافت المادة ✅', 'ok');
+  } catch (error) {
+    toast('مش قادر أضيف: ' + error.message, 'bad');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderAdminSubjects() {
+  const host = $('adminSubjectsList');
+  if (!host) return;
+
+  host.innerHTML = '';
+
+  if (!state.subjects.length) {
+    host.innerHTML = '<div class="empty"><div class="em-icon">📂</div><div class="em-title">مفيش مواد</div></div>';
+    return;
+  }
+
+  state.subjects.forEach((subject) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<div style="font-size:1.3rem">' + esc(subject.icon || '📘') + '</div>' +
+      '<div class="row-main">' +
+        '<div class="row-title">' + esc(subject.name || 'بدون اسم') + '</div>' +
+        '<div class="row-sub">' + esc(subject.description || '—') + ' · ' + countItems(subject.id) + ' عنصر</div>' +
+      '</div>' +
+      '<div class="row-actions"></div>';
+
+    const actions = qs('.row-actions', row);
+
+    const edit = document.createElement('button');
+    edit.className = 'btn btn-ghost btn-sm';
+    edit.type = 'button';
+    edit.textContent = 'تعديل';
+    edit.addEventListener('click', () => editSubject(subject));
+    actions.appendChild(edit);
+
+    const del = document.createElement('button');
+    del.className = 'btn btn-danger btn-sm';
+    del.type = 'button';
+    del.textContent = 'مسح';
+    del.addEventListener('click', () => removeSubject(subject));
+    actions.appendChild(del);
+
+    host.appendChild(row);
+  });
+}
+
+function editSubject(subject) {
+  openModal({
+    title: 'تعديل المادة',
+    bodyHtml:
+      '<div class="field"><label>اسم المادة</label><input class="input" id="mName" value="' + esc(subject.name || '') + '" /></div>' +
+      '<div class="field"><label>الأيقونة</label><input class="input" id="mIcon" value="' + esc(subject.icon || '') + '" maxlength="4" /></div>' +
+      '<div class="field"><label>الوصف</label><input class="input" id="mDesc" value="' + esc(subject.description || '') + '" /></div>',
+    confirmLabel: 'حفظ',
+    onConfirm: async () => {
+      const name = $('mName').value.trim();
+      if (!name) throw new Error('اكتب اسم المادة');
+      await updateDoc(doc(db, 'subjects', subject.id), {
+        name,
+        icon: $('mIcon').value.trim() || '📘',
+        description: $('mDesc').value.trim()
+      });
+      toast('اتعدّلت ✅', 'ok');
+    }
+  });
+}
+
+function removeSubject(subject) {
+  const related = state.items.filter((item) => item.subjectId === subject.id);
+  openModal({
+    title: 'مسح المادة',
+    bodyHtml:
+      '<p style="line-height:1.9">هتمسح <b>' + esc(subject.name) + '</b> وكل اللي جواها (' + related.length + ' عنصر). مش هينفع ترجع.</p>',
+    confirmLabel: 'امسح',
+    tone: 'danger',
+    onConfirm: async () => {
+      const batch = writeBatch(db);
+      related.forEach((item) => batch.delete(doc(db, 'items', item.id)));
+      batch.delete(doc(db, 'subjects', subject.id));
+      await batch.commit();
+      toast('اتمسحت', 'ok');
+    }
+  });
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   12. Admin — items
+   ────────────────────────────────────────────────────────────────────────── */
+function fillSubjectSelect() {
+  const select = $('itemSubject');
+  if (!select) return;
+  const current = select.value;
+  select.innerHTML = '';
+
+  if (!state.subjects.length) {
+    select.innerHTML = '<option value="">— ضيف مادة الأول —</option>';
+    return;
+  }
+
+  state.subjects.forEach((subject) => {
+    const option = document.createElement('option');
+    option.value = subject.id;
+    option.textContent = subject.name || 'بدون اسم';
+    select.appendChild(option);
+  });
+
+  if (current && state.subjects.some((s) => s.id === current)) select.value = current;
+}
+
+async function saveItem() {
+  const subjectId = $('itemSubject').value;
+  const type = $('itemType').value;
+  const title = $('itemTitle').value.trim();
+  const description = $('itemDesc').value.trim();
+  const file = $('itemFile').files[0];
+  const manualUrl = $('itemUrl').value.trim();
+
+  if (!subjectId) return toast('اختار مادة', 'bad');
+  if (!title) return toast('اكتب اسم الملف', 'bad');
+  if (!file && !manualUrl) return toast('ارفع ملف أو حط لينك', 'bad');
+
+  const button = $('addItemBtn');
+  button.disabled = true;
+
+  try {
+    let url = manualUrl;
+    let storagePath = '';
+    let fileName = '';
+    let size = 0;
+
+    if (file) {
+      if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+        throw new Error('الملف أكبر من ' + MAX_UPLOAD_MB + ' ميجا');
+      }
+      const path = 'library/' + subjectId + '/' + Date.now() + '-' + file.name;
+      const progressWrap = $('uploadProgress');
+      const bar = qs('i', progressWrap);
+      progressWrap.classList.remove('hidden');
+      bar.style.width = '0%';
+
+      const task = uploadBytesResumable(storageRef(storage, path), file);
+      url = await new Promise((resolve, reject) => {
+        task.on(
+          'state_changed',
+          (snapshot) => {
+            const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+            bar.style.width = pct + '%';
+          },
+          reject,
+          async () => {
+            try {
+              resolve(await getDownloadURL(task.snapshot.ref));
+            } catch (error) {
+              reject(error);
+            }
+          }
+        );
+      });
+
+      storagePath = path;
+      fileName = file.name;
+      size = file.size;
+      setTimeout(() => progressWrap.classList.add('hidden'), 600);
+    }
+
+    if (state.editingItemId) {
+      await updateDoc(doc(db, 'items', state.editingItemId), {
+        subjectId,
+        type,
+        title,
+        description,
+        url,
+        storagePath: storagePath || undefined,
+        fileName: fileName || undefined,
+        size: size || undefined
+      });
+      toast('اتعدّل ✅', 'ok');
+    } else {
+      await addDoc(collection(db, 'items'), {
+        subjectId,
+        type,
+        title,
+        description,
+        url,
+        storagePath,
+        fileName,
+        size,
+        createdAt: serverTimestamp()
+      });
+      toast('اتضاف ✅', 'ok');
+    }
+
+    resetItemForm();
+  } catch (error) {
+    toast('مش قادر أحفظ: ' + (error.message || error.code || 'خطأ'), 'bad');
+    $('uploadProgress').classList.add('hidden');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function resetItemForm() {
+  state.editingItemId = null;
+  $('itemTitle').value = '';
+  $('itemDesc').value = '';
+  $('itemUrl').value = '';
+  $('itemFile').value = '';
+  $('addItemBtn').textContent = 'إضافة';
+  $('cancelItemEditBtn').classList.add('hidden');
+}
+
+function renderAdminItems() {
+  const host = $('adminItemsList');
+  if (!host) return;
+
+  host.innerHTML = '';
+
+  if (!state.items.length) {
+    host.innerHTML = '<div class="empty"><div class="em-icon">📭</div><div class="em-title">مفيش ملفات</div></div>';
+    return;
+  }
+
+  state.items.forEach((item) => {
+    const subject = state.subjects.find((s) => s.id === item.subjectId);
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      '<div style="font-size:1.2rem">' + (KIND_ICON[item.type] || '📄') + '</div>' +
+      '<div class="row-main">' +
+        '<div class="row-title">' + esc(item.title || 'بدون اسم') + '</div>' +
+        '<div class="row-sub">' + esc(subject ? subject.name : 'مادة محذوفة') +
+          ' · ' + (KIND_LABEL[item.type] || item.type) +
+          (item.size ? ' · ' + prettyBytes(item.size) : '') +
+          (item.createdAt ? ' · ' + formatDate(item.createdAt) : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="row-actions"></div>';
+
+    const actions = qs('.row-actions', row);
+
+    const edit = document.createElement('button');
+    edit.className = 'btn btn-ghost btn-sm';
+    edit.type = 'button';
+    edit.textContent = 'تعديل';
+    edit.addEventListener('click', () => editItem(item));
+    actions.appendChild(edit);
+
+    const del = document.createElement('button');
+    del.className = 'btn btn-danger btn-sm';
+    del.type = 'button';
+    del.textContent = 'مسح';
+    del.addEventListener('click', () => removeItem(item));
+    actions.appendChild(del);
+
+    host.appendChild(row);
+  });
+}
+
+function editItem(item) {
+  state.editingItemId = item.id;
+  $('itemSubject').value = item.subjectId || '';
+  $('itemType').value = item.type || 'pdf';
+  $('itemTitle').value = item.title || '';
+  $('itemDesc').value = item.description || '';
+  $('itemUrl').value = item.url || '';
+  $('itemFile').value = '';
+  $('addItemBtn').textContent = 'حفظ التعديل';
+  $('cancelItemEditBtn').classList.remove('hidden');
+
+  qsa('.admin-tab').forEach((t) => t.classList.toggle('is-active', t.getAttribute('data-panel') === 'items'));
+  qsa('.panel').forEach((p) => p.classList.toggle('is-active', p.id === 'panel-items'));
+  $('itemTitle').focus();
+}
+
+function removeItem(item) {
+  openModal({
+    title: 'مسح العنصر',
+    bodyHtml: '<p style="line-height:1.9">هتمسح <b>' + esc(item.title || 'العنصر') + '</b>. مش هينفع ترجع.</p>',
+    confirmLabel: 'امسح',
+    tone: 'danger',
+    onConfirm: async () => {
+      if (item.storagePath) {
+        try {
+          await deleteObject(storageRef(storage, item.storagePath));
+        } catch (error) {
+          /* the file may already be gone */
+        }
+      }
+      await deleteDoc(doc(db, 'items', item.id));
+      toast('اتمسح', 'ok');
+    }
+  });
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   13. Admin — settings
+   ────────────────────────────────────────────────────────────────────────── */
+async function changeAdminPassword() {
+  const pass = $('newPass').value;
+  const pass2 = $('newPass2').value;
+
+  if (pass.length < 4) return toast('كلمة السر لازم ٤ حروف على الأقل', 'bad');
+  if (pass !== pass2) return toast('الكلمتين مش زي بعض', 'bad');
+
+  const button = $('changePassBtn');
+  button.disabled = true;
+
+  try {
+    const salt = randomSalt();
+    const hash = await hashPassword(pass, salt);
+    await setDoc(doc(db, 'settings', 'admin'), { hash, salt, updatedAt: serverTimestamp() });
+    $('newPass').value = '';
+    $('newPass2').value = '';
+    toast('اتغيّرت كلمة السر ✅', 'ok');
+  } catch (error) {
+    toast('مش قادر أحفظ: ' + error.message, 'bad');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function saveSiteTitle() {
+  const title = $('siteTitle').value.trim() || DEFAULT_SITE_TITLE;
+  try {
+    await setDoc(doc(db, 'settings', 'site'), { title }, { merge: true });
+    state.siteTitle = title;
+    applySiteTitle();
+    toast('اتحفظ ✅', 'ok');
+  } catch (error) {
+    toast('مش قادر أحفظ: ' + error.message, 'bad');
+  }
+}
+
+function wipeData() {
+  openModal({
+    title: 'مسح كل البيانات',
+    bodyHtml: '<p style="line-height:1.9">هتمسح كل المواد وكل الملفات من قاعدة البيانات. الخطوة دي <b>مش بترجع</b>.</p>',
+    confirmLabel: 'امسح كل حاجة',
+    tone: 'danger',
+    onConfirm: async () => {
+      let removed = 0;
+      for (const subject of state.subjects) {
+        const related = state.items.filter((item) => item.subjectId === subject.id);
+        const batch = writeBatch(db);
+        related.forEach((item) => batch.delete(doc(db, 'items', item.id)));
+        batch.delete(doc(db, 'subjects', subject.id));
+        await batch.commit();
+        removed += related.length + 1;
+      }
+      const leftovers = state.items.filter((item) => !state.subjects.some((s) => s.id === item.subjectId));
+      for (const item of leftovers) {
+        await deleteDoc(doc(db, 'items', item.id));
+        removed += 1;
+      }
+      toast('اتمسح ' + removed + ' عنصر', 'ok');
+    }
+  });
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   14. Go
+   ────────────────────────────────────────────────────────────────────────── */
+boot();
+</script>
+</body>
+</html>
