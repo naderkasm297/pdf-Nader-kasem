@@ -5,7 +5,14 @@
 <title>المكتبة</title>
 <meta name="claude:search" content="موقع مكتبة تعليمية بالعربية: تسجيل دخول بإيميل أو جوجل، مواد دراسية فيها ملفات PDF وصور وفيديوهات للفتح والتحميل، ولوحة تحكم للأدمن بإحصائيات الاستخدام ورفع الملفات. يعتمد على Firebase.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F6F7FB;--card:#fff;--fg:#111827;--mut:#4B5563;--bd:#8A94A6;--bd2:#E2E5EC;--lk:#4338CA;--btn:#4338CA;--btnh:#3730A3;--ring:#C7D2FE;--inb:#fff;--hov:#F3F4F6;--ok:#15803D;--sh:0 8px 30px rgba(15,23,42,.07);color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#111A2E;--fg:#F3F4F6;--mut:#A8B0BF;--bd:#6B7686;--bd2:#243049;--lk:#A5B4FC;--btn:#4F46E5;--btnh:#4338CA;--ring:#3730A3;--inb:#0D1526;--hov:#172036;--ok:#4ADE80;--sh:0 8px 30px rgba(0,0,0,.4);color-scheme:dark}}
@@ -65,6 +72,7 @@ h2{font-size:19px;display:flex;align-items:center;gap:8px;margin:28px 0 12px}
 .mb video,.mb img{width:100%;max-height:70vh;object-fit:contain;background:#000;border-radius:10px;display:block}
 .mt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
 .x{position:absolute;top:8px;left:8px;background:var(--hov);border:0;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;color:var(--fg);cursor:pointer}
+.pv{max-height:72vh;overflow:auto;background:var(--hov);border-radius:10px;display:flex;flex-direction:column;gap:8px;padding:8px}.pv canvas{width:100%;display:block;background:#fff;border-radius:4px}.ups{display:flex;flex-wrap:wrap;gap:8px}.ups label{cursor:pointer}
 .mb iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;display:block;background:#000}.hint{margin:0;font-size:13px;color:var(--mut);line-height:1.7}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:10px;z-index:30;font-size:14px}.toast.bad{background:#B91C1C}
 </style>
@@ -74,32 +82,33 @@ h2{font-size:19px;display:flex;align-items:center;gap:8px;margin:28px 0 12px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,addDoc,setDoc,getDoc,deleteDoc,onSnapshot,query,where,orderBy,limit,getDocs,getCountFromServer,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getAnalytics,isSupported} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,setDoc,deleteDoc,onSnapshot,query,where,orderBy,limit,getDocs,getCountFromServer,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const ADMIN_EMAIL="naderkasm588@gmail.com"; 
+const ADMIN_EMAIL="naderkasm588@gmail.com";
 const SITE="المكتبة";
-const norm=u=>{u=u.trim();let m,o={kind:'link',url:u,dl:u,embed:'',thumb:'',src:u};
-if(/drive\.google\.com|docs\.google\.com/.test(u)&&(m=u.match(/\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/))){const id=m[1];o={kind:'drive',url:`https://drive.google.com/file/d/${id}/view`,dl:`https://drive.google.com/uc?export=download&id=${id}`,embed:`https://drive.google.com/file/d/${id}/preview`,thumb:`https://drive.google.com/thumbnail?id=${id}&sz=w640`,src:`https://lh3.googleusercontent.com/d/${id}`}}
-else if(m=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/))o={kind:'yt',url:`https://www.youtube.com/watch?v=${m[1]}`,dl:'',embed:`https://www.youtube.com/embed/${m[1]}?autoplay=1`,thumb:`https://img.youtube.com/vi/${m[1]}/hqdefault.jpg`,src:''};
-return o};
-const cfg={apiKey:"AIzaSyDSepBKMWIIQ58YB-ZPjPxQaY64iIo5fJY",authDomain:"librery-app-c28a6.firebaseapp.com",projectId:"librery-app-c28a6",storageBucket:"librery-app-c28a6.firebasestorage.app",messagingSenderId:"968693714100",appId:"1:968693714100:web:92363bc36eb175b8851be1",measurementId:"G-BS3E9T04XZ"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
-isSupported().then(y=>y&&getAnalytics(app)).catch(()=>{});
+const CLOUD="YOUR_CLOUD_NAME",PRESET="library"; // Cloudinary (تخزين مجاني)
+const LIM={pdf:10,image:10,video:100}; // الحد الأقصى بالميجا
+const cfg={apiKey:"AIzaSyDSepBKMWIIQ58YB-ZPjPxQaY64iIo5fJY",authDomain:"librery-app-c28a6.firebaseapp.com",projectId:"librery-app-c28a6",storageBucket:"librery-app-c28a6.firebasestorage.app",messagingSenderId:"968693714100",appId:"1:968693714100:web:92363bc36eb175b8851be1"};
+const app=initializeApp(cfg),auth=getAuth(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 
 let U=null,adm=false,subs=[],files=[],unsubs=[],ready=0;
 const $=s=>document.querySelector(s),root=$('#root');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const sz=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.ceil(b/1e3)+' KB';
 const col=i=>`hsl(${(i*47+235)%360} 65% 42%)`;
-const toast=(m,bad)=>{const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)};
+const toast=(m,bad)=>{const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)};
 const ER={'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة','auth/user-not-found':'الحساب غير موجود','auth/wrong-password':'كلمة المرور غير صحيحة','auth/email-already-in-use':'هذا البريد مسجل بالفعل','auth/weak-password':'كلمة المرور ضعيفة (6 أحرف على الأقل)','auth/invalid-email':'البريد غير صحيح','auth/too-many-requests':'محاولات كثيرة، حاول لاحقاً','auth/popup-closed-by-user':'تم إغلاق نافذة جوجل'};
 const err=x=>ER[x.code]||'حدث خطأ: '+(x.code||x.message);
 const log=(type,f={})=>addDoc(collection(db,'events'),{type,uid:U.uid,email:U.email,fileId:f.id||'',fileName:f.name||'',at:serverTimestamp()}).catch(()=>{});
 
-const I={pdf:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',vid:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',dl:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',bk:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',tr:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',fo:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',sh:'<path d="M12 3l8 3v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'};
+/* Cloudinary: رفع + تحويلات لتسريع الصور والفيديو */
+const up=(file,rt,onp)=>new Promise((ok,no)=>{const fd=new FormData();fd.append('file',file);fd.append('upload_preset',PRESET);const x=new XMLHttpRequest();x.open('POST',`https://api.cloudinary.com/v1_1/${CLOUD}/${rt}/upload`);x.upload.onprogress=ev=>ev.lengthComputable&&onp(ev.loaded/ev.total*100);x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch{}x.status<300?ok(r):no(new Error(r.error?.message||'فشل الرفع'))};x.onerror=()=>no(new Error('تعذر الاتصال'));x.send(fd)});
+const tf=(u,t)=>u.includes('/upload/')?u.replace('/upload/','/upload/'+t+'/'):u;
+const thumb=f=>f.type==='image'?tf(f.url,'w_500,c_limit,q_auto,f_auto'):tf(f.url,'so_1,w_600,q_auto').replace(/\.\w+$/,'.jpg');
+
+const I={pdf:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',vid:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',dl:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',bk:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',tr:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',fo:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',sh:'<path d="M12 3l8 3v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',up:'<path d="M12 16V5M7.5 9L12 4.5 16.5 9M5 20h14"/>'};
 const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
-const dlb=f=>f.kind==='yt'?`<button class="btn2" data-a="open" data-id="${f.id}">${ic('eye',18)} يوتيوب</button>`:`<button class="btn2" data-a="dl" data-id="${f.id}">${ic('dl',18)} تحميل</button>`;
+const dlb=f=>`<button class="btn2" data-a="dl" data-id="${f.id}">${ic('dl',18)} تحميل</button>`;
 
 /* ---------- Auth ---------- */
 function authView(){const s=location.hash==='#signup';
@@ -130,25 +139,40 @@ function subView(A,s){const P=of(s.id,'pdf'),V=of(s.id,'video'),M=of(s.id,'image
 A.innerHTML=`<a class="back" href="#">${ic('bk',18)} المواد</a><h1>${e(s.name)}</h1>
 <a class="vbtn" href="#/s/${s.id}/v">${ic('vid',30)}<span><b>شرح الفيديوهات</b><small>${V.length} فيديو</small></span></a>
 <h2>${ic('pdf')} ملفات PDF</h2>${P.map(f=>`<div class="ri">${ic('pdf',26)}<div class="rn"><b>${e(f.name)}</b></div><button class="btn" data-a="open" data-id="${f.id}">${ic('eye',18)} فتح</button>${dlb(f)}</div>`).join('')||'<p class="mut">لا توجد ملفات.</p>'}
-<h2>${ic('img')} الصور</h2><div class="imgs">${M.map(f=>`<button class="im" data-a="img" data-id="${f.id}"><img src="${f.src||f.url}" loading="lazy" alt="${e(f.name)}"><span>${e(f.name)}</span></button>`).join('')||'<p class="mut">لا توجد صور.</p>'}</div>`}
+<h2>${ic('img')} الصور</h2><div class="imgs">${M.map(f=>`<button class="im" data-a="img" data-id="${f.id}"><img src="${thumb(f)}" loading="lazy" decoding="async" alt="${e(f.name)}"><span>${e(f.name)}</span></button>`).join('')||'<p class="mut">لا توجد صور.</p>'}</div>`}
 function vidView(A,s){const V=of(s.id,'video');
-A.innerHTML=`<a class="back" href="#/s/${s.id}">${ic('bk',18)} ${e(s.name)}</a><h1>شرح الفيديوهات</h1><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${V.map(f=>`<div class="vc"><button class="vt" data-a="play" data-id="${f.id}" aria-label="تشغيل">${f.thumb?`<img src="${f.thumb}" alt="">`:`<video src="${f.url}#t=0.5" preload="metadata" muted playsinline></video>`}<i>${ic('vid',44)}</i></button><div class="vi"><b>${e(f.name)}</b>${dlb(f)}</div></div>`).join('')||'<p class="mut">لا توجد فيديوهات بعد.</p>'}</div>`}
+A.innerHTML=`<a class="back" href="#/s/${s.id}">${ic('bk',18)} ${e(s.name)}</a><h1>شرح الفيديوهات</h1><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${V.map(f=>`<div class="vc"><button class="vt" data-a="play" data-id="${f.id}" aria-label="تشغيل"><img src="${thumb(f)}" loading="lazy" decoding="async" alt=""><i>${ic('vid',44)}</i></button><div class="vi"><b>${e(f.name)}</b>${dlb(f)}</div></div>`).join('')||'<p class="mut">لا توجد فيديوهات بعد.</p>'}</div>`}
 
-/* ---------- Modal & download ---------- */
+/* ---------- Modal, PDF viewer, download ---------- */
 const closeM=()=>$('#m')?.remove();
 function modal(h){closeM();const m=document.createElement('div');m.id='m';m.className='md';m.innerHTML=`<div class="mb"><button class="x" data-a="close" aria-label="إغلاق">${ic('x',18)}</button>${h}</div>`;m.onclick=ev=>{if(ev.target===m)closeM()};document.body.append(m)}
 addEventListener('keydown',ev=>ev.key==='Escape'&&closeM());
-async function dl(f){log('download',f);if(f.kind==='drive'){window.open(f.dl,'_blank','noopener');return}toast('جاري التحميل...');try{const r=await fetch(f.dl||f.url);if(!r.ok)throw 0;const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name+(f.ext||'');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}catch{window.open(f.dl||f.url,'_blank','noopener')}}
+let pj;const loadPdfjs=()=>pj||(pj=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib)};s.onerror=no;document.head.append(s)}));
+async function showPdf(f){modal(`<div class="pv" id="pv"><p class="mut c">جاري فتح الملف...</p></div><div class="mt"><b>${e(f.name)}</b>${dlb(f)}</div>`);
+try{const L=await loadPdfjs(),d=await L.getDocument(f.url).promise,box=$('#pv');if(!box)return;box.innerHTML='';const w=box.clientWidth-16;
+const io=new IntersectionObserver(es=>es.forEach(async en=>{if(!en.isIntersecting)return;io.unobserve(en.target);const c=en.target,pg=await d.getPage(+c.dataset.p),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:w/v0.width*Math.min(devicePixelRatio||1,2)});c.width=v.width;c.height=v.height;c.style.aspectRatio=v.width+'/'+v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}),{root:box,rootMargin:'600px'});
+const p1=await d.getPage(1),v1=p1.getViewport({scale:1});
+for(let i=1;i<=d.numPages;i++){const c=document.createElement('canvas');c.dataset.p=i;c.style.aspectRatio=v1.width+'/'+v1.height;box.append(c);io.observe(c)}}
+catch{closeM();window.open(f.url,'_blank','noopener')}}
+async function dl(f){log('download',f);if(!f.url.includes('/raw/')){const a=document.createElement('a');a.href=tf(f.url,'fl_attachment');a.rel='noopener';a.click();return}
+toast('جاري التحميل...');try{const r=await fetch(f.url);if(!r.ok)throw 0;const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name+(f.ext||'.pdf');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}catch{window.open(f.url,'_blank','noopener')}}
 
 /* ---------- Admin ---------- */
 const cnt=async(c,t)=>(await getCountFromServer(t?query(collection(db,c),where('type','==',t)):collection(db,c))).data().count;
-function adminView(A){A.innerHTML=`<a class="back" href="#">${ic('bk',18)} المواد</a><h1>لوحة التحكم</h1><div class="stats" id="stats"></div>
+async function doUpload(t,fl){if(CLOUD.startsWith('YOUR'))return toast('لم يتم ضبط Cloudinary بعد',1);const sid=$('#us').value;if(!sid)return toast('اختر المادة أولاً',1);const nm=$('#un').value.trim();
+for(const x of fl){if(x.size>LIM[t]*1048576){toast(`${x.name}: أكبر من ${LIM[t]} ميجا`,1);continue}
+const name=(fl.length===1&&nm)||x.name.replace(/\.[^.]+$/,''),ext=(x.name.match(/\.[^.]+$/)||[''])[0];
+const row=document.createElement('div');row.className='pr';row.innerHTML=`<span>${e(name)}</span><progress max="100" value="0"></progress>`;$('#up').append(row);
+try{const r=await up(x,t==='pdf'?'raw':t,p=>row.lastChild.value=p);await addDoc(collection(db,'files'),{subjectId:sid,type:t,name,url:r.secure_url,ext,size:x.size,createdAt:serverTimestamp()});row.append(' ✓ تم')}catch(z){row.append(' ✗ '+z.message);toast(z.message,1)}}
+$('#un').value=''}
+function adminView(A){const U1=(t,n)=>`<label class="btn up">${ic(t==='pdf'?'pdf':t==='image'?'img':'vid',18)} ${n}<input type="file" hidden multiple accept="${t==='pdf'?'application/pdf':t+'/*'}" data-t="${t}"></label>`;
+A.innerHTML=`<a class="back" href="#">${ic('bk',18)} المواد</a><h1>لوحة التحكم</h1><div class="stats" id="stats"></div>
 <div class="two"><section class="p"><h2>المواد</h2><form id="fs" class="inl"><input class="in" id="sn" placeholder="اسم المادة" required><button class="btn">إضافة</button></form><div id="al"></div></section>
-<section class="p"><h2>إضافة ملف أو فيديو</h2><form id="fu" style="display:flex;flex-direction:column;gap:10px"><select class="in" id="us" required></select><select class="in" id="ut"><option value="pdf">ملف PDF</option><option value="video">فيديو</option><option value="image">صورة</option></select><input class="in" id="un" placeholder="اسم الملف" required><input class="in" id="ul" type="url" dir="ltr" placeholder="الصق الرابط هنا" required><p class="hint">ارفع الملف على Google Drive واجعله «أي شخص لديه الرابط»، أو استخدم رابط يوتيوب للفيديوهات، ثم الصق الرابط.</p><button class="btn">إضافة</button></form></section></div>
+<section class="p"><h2>رفع ملفات</h2><div style="display:flex;flex-direction:column;gap:10px"><select class="in" id="us"></select><input class="in" id="un" placeholder="اسم الملف (اختياري، لملف واحد)"><div class="ups">${U1('pdf','رفع PDF')}${U1('image','رفع صورة')}${U1('video','رفع فيديو')}</div><p class="hint">الحد الأقصى: PDF وصور ${LIM.pdf} ميجا، فيديو ${LIM.video} ميجا.</p><div id="up"></div></div></section></div>
 <section class="p"><h2>الملفات</h2><div id="af"></div></section><section class="p"><h2>المستخدمون</h2><div class="tw" id="au2"></div></section>`;
 fill();stats();users();
 $('#fs').onsubmit=async ev=>{ev.preventDefault();await addDoc(collection(db,'subjects'),{name:$('#sn').value.trim(),createdAt:serverTimestamp()});ev.target.reset()};
-$('#fu').onsubmit=async ev=>{ev.preventDefault();try{await addDoc(collection(db,'files'),{subjectId:$('#us').value,type:$('#ut').value,name:$('#un').value.trim(),...norm($('#ul').value),createdAt:serverTimestamp()});$('#un').value='';$('#ul').value='';toast('تمت الإضافة')}catch(x){toast(err(x),1)}}}
+A.querySelectorAll('input[type=file]').forEach(i=>i.onchange=async()=>{await doUpload(i.dataset.t,[...i.files]);i.value=''})}
 function fill(){const v=$('#us').value;
 $('#al').innerHTML=subs.map(s=>`<div class="ar"><span>${e(s.name)}</span><button class="d" data-a="dels" data-id="${s.id}" aria-label="حذف">${ic('tr',18)}</button></div>`).join('')||'<p class="mut">أضف أول مادة.</p>';
 $('#us').innerHTML='<option value="">اختر المادة</option>'+subs.map(s=>`<option value="${s.id}">${e(s.name)}</option>`).join('');$('#us').value=v;
@@ -163,21 +187,19 @@ $('#au2').innerHTML=`<table><tr><th>البريد</th><th>الاسم</th><th>مر
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,f=files.find(x=>x.id===id);
 if(a==='out'){sessionStorage.removeItem('l'+U.uid);signOut(auth)}
 else if(a==='close')closeM();
-else if(a==='open'){log('pdf',f);window.open(f.url,'_blank','noopener')}
+else if(a==='open'){log('pdf',f);showPdf(f)}
 else if(a==='dl')dl(f);
-else if(a==='play'){log('video',f);modal(`${f.embed?`<iframe src="${f.embed}" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<video src="${f.url}" controls autoplay playsinline></video>`}<div class="mt"><b>${e(f.name)}</b>${dlb(f)}</div>`)}
-else if(a==='img')modal(`<img src="${f.src||f.url}" alt="${e(f.name)}"><div class="mt"><b>${e(f.name)}</b>${dlb(f)}</div>`)
-else if(a==='delf'&&confirm('حذف هذا الملف؟')){await deleteDoc(doc(db,'files',id));stats()}
-else if(a==='dels'&&confirm('حذف المادة وكل ملفاتها؟')){for(const x of files.filter(z=>z.subjectId===id)){await deleteDoc(doc(db,'files',x.id))}await deleteDoc(doc(db,'subjects',id))}});
+else if(a==='play'){log('video',f);modal(`<video src="${tf(f.url,'q_auto')}" poster="${thumb(f)}" controls autoplay playsinline></video><div class="mt"><b>${e(f.name)}</b>${dlb(f)}</div>`)}
+else if(a==='img')modal(`<img src="${tf(f.url,'w_1600,c_limit,q_auto,f_auto')}" alt="${e(f.name)}"><div class="mt"><b>${e(f.name)}</b>${dlb(f)}</div>`)
+else if(a==='delf'&&confirm('حذف هذا الملف من الموقع؟')){await deleteDoc(doc(db,'files',id));stats()}
+else if(a==='dels'&&confirm('حذف المادة وكل ملفاتها؟')){for(const x of files.filter(z=>z.subjectId===id))await deleteDoc(doc(db,'files',x.id));await deleteDoc(doc(db,'subjects',id))}});
 addEventListener('hashchange',route);
 
 /* ---------- Auth state ---------- */
-onAuthStateChanged(auth,async u=>{unsubs.forEach(f=>f());unsubs=[];ready=0;U=u;adm=!!u&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
+onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];ready=0;U=u;adm=!!u&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
 if(!u){root.innerHTML='';return route()}
 shell();route();
-if(!sessionStorage['l'+u.uid]){sessionStorage['l'+u.uid]=1;const r=doc(db,'users',u.uid);
-try{const ex=await getDoc(r);await setDoc(r,{email:u.email,name:u.displayName||'',lastLogin:serverTimestamp(),loginCount:increment(1),...(ex.exists()?{}:{createdAt:serverTimestamp()})},{merge:true})}catch{}
-log('login')}
+if(!sessionStorage['l'+u.uid]){sessionStorage['l'+u.uid]=1;setDoc(doc(db,'users',u.uid),{email:u.email,name:u.displayName||'',lastLogin:serverTimestamp(),loginCount:increment(1)},{merge:true}).catch(()=>{});log('login')}
 const t=x=>x.createdAt?.seconds??9e12,ld=(c,set,bit)=>onSnapshot(collection(db,c),s=>{set(s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>t(a)-t(b)));ready|=bit;refresh()},x=>toast('تعذر التحميل: '+x.code,1));
 unsubs=[ld('subjects',v=>subs=v,1),ld('files',v=>files=v,2)]});
 </script>
