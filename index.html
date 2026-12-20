@@ -614,6 +614,87 @@ ul, ol { list-style: none; }
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ─────────────────────────── 5b. Auth (v2) ─────────────────────────── */
+.auth-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+.auth-brand .auth-logo { margin-bottom: 0; width: 50px; height: 50px; font-size: 1.35rem; border-radius: 15px; }
+.auth-tag { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-top: 3px; letter-spacing: 0.01em; }
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+.auth-tab {
+  height: 38px;
+  border-radius: 11px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--muted);
+  transition: background 0.18s, color 0.18s;
+}
+.auth-tab:hover { color: var(--ink-dim); }
+.auth-tab.is-active { background: var(--surface-3); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+#authForm { display: flex; flex-direction: column; gap: 14px; }
+
+.input-wrap { position: relative; }
+.input-wrap .input { padding-left: 46px; }
+.input-eye {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+  transition: background 0.18s, color 0.18s;
+}
+.input-eye:hover { background: rgba(255, 255, 255, 0.07); color: var(--ink); }
+
+.auth-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -2px; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--ink-dim); cursor: pointer; user-select: none; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.link-btn { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+.link-btn:hover { text-decoration: underline; }
+
+.auth-submit { height: 48px; margin-top: 4px; font-size: 0.95rem; }
+
+.auth-divider { position: relative; text-align: center; margin: 22px 0; }
+.auth-divider::before { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 1px; background: var(--line); }
+.auth-divider span { position: relative; padding: 0 12px; background: #141822; color: var(--muted); font-size: 0.74rem; font-weight: 700; }
+
+.btn-google {
+  height: 48px;
+  background: var(--surface-2);
+  border-color: var(--line-2);
+  font-size: 0.9rem;
+  gap: 10px;
+}
+.btn-google:hover { background: var(--surface-3); }
+.g-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #4285F4;
+  font-weight: 900;
+  font-size: 0.78rem;
+  font-family: var(--font);
+}
+
+.auth-card .banner { margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -622,43 +703,66 @@ ul, ol { list-style: none; }
 <section class="screen is-active" id="screen-auth">
   <div class="auth">
     <div class="auth-card">
-      <div class="auth-logo">📚</div>
-      <h1 class="auth-title">المكتبة</h1>
-      <p class="auth-sub">سجّل برقم تليفونك، وهيوصلك كود تحقق. بعدها تلاقي كل المواد والملفات والفيديوهات في مكان واحد.</p>
 
-      <!-- step 1: phone -->
-      <div class="auth-step is-active" id="step-phone">
-        <div class="field" style="margin-bottom:16px">
-          <label for="phoneInput">رقم التليفون</label>
-          <div class="phone-row">
-            <input class="input" id="countryCode" value="+20" inputmode="tel" aria-label="كود الدولة" />
-            <input class="input" id="phoneInput" type="tel" inputmode="tel" placeholder="10 1234 5678" aria-label="رقم التليفون" autocomplete="tel-national" />
+      <div class="auth-brand">
+        <div class="auth-logo">📚</div>
+        <div>
+          <h1 class="auth-title">المكتبة</h1>
+          <p class="auth-tag">منصة المواد والملفات الرقمية</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="نوع الدخول">
+        <button class="auth-tab is-active" data-mode="signin" type="button" role="tab" aria-selected="true">تسجيل الدخول</button>
+        <button class="auth-tab" data-mode="signup" type="button" role="tab" aria-selected="false">حساب جديد</button>
+      </div>
+
+      <form id="authForm" novalidate autocomplete="on">
+
+        <div class="field" id="nameField" hidden>
+          <label for="nameInput">الاسم الكامل</label>
+          <input class="input" id="nameInput" type="text" autocomplete="name" placeholder="مثال: أحمد محمود" />
+        </div>
+
+        <div class="field">
+          <label for="emailInput">البريد الإلكتروني</label>
+          <input class="input" id="emailInput" type="email" autocomplete="email" placeholder="name@example.com" dir="ltr" spellcheck="false" />
+        </div>
+
+        <div class="field">
+          <label for="passwordInput">كلمة المرور</label>
+          <div class="input-wrap">
+            <input class="input" id="passwordInput" type="password" autocomplete="current-password" placeholder="••••••••" dir="ltr" />
+            <button class="input-eye" id="togglePassBtn" type="button" aria-label="إظهار كلمة المرور">👁</button>
           </div>
-          <span class="hint">هنبعتلك كود من ٦ أرقام على الرقم ده.</span>
+          <span class="hint" id="passwordHint">٦ أحرف على الأقل.</span>
         </div>
 
-        <div id="recaptchaHost" class="hidden"></div>
-
-        <button class="btn btn-primary btn-block" id="sendCodeBtn" type="button">ابعت الكود</button>
-
-        <div class="banner bad hidden" id="phoneError" style="margin-top:14px"></div>
-      </div>
-
-      <!-- step 2: otp -->
-      <div class="auth-step" id="step-otp">
-        <div class="field" style="margin-bottom:16px">
-          <label for="otpInput">كود التحقق</label>
-          <input class="otp-input" id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="——————" autocomplete="one-time-code" aria-label="كود التحقق" />
-          <span class="hint" id="otpHint"></span>
+        <div class="auth-row">
+          <label class="check">
+            <input type="checkbox" id="rememberMe" checked />
+            <span>تذكّرني</span>
+          </label>
+          <button class="link-btn" id="forgotBtn" type="button">نسيت كلمة المرور؟</button>
         </div>
 
-        <button class="btn btn-primary btn-block" id="verifyBtn" type="button">تأكيد ودخول</button>
-        <button class="btn btn-ghost btn-block" id="backToPhoneBtn" type="button" style="margin-top:10px">تغيير الرقم</button>
+        <button class="btn btn-primary btn-block auth-submit" id="authSubmit" type="submit">تسجيل الدخول</button>
+      </form>
 
-        <div class="banner bad hidden" id="otpError" style="margin-top:14px"></div>
-      </div>
+      <div class="auth-divider"><span>أو</span></div>
 
-      <p class="auth-foot">بالدخول انت موافق على إن بياناتك (رقمك واسمك) بتتخزن عشان تقدر تدخل تاني.</p>
+      <button class="btn btn-google btn-block" id="googleBtn" type="button">
+        <span class="g-icon" aria-hidden="true">G</span>
+        المتابعة بحساب Google
+      </button>
+
+      <div class="banner bad hidden" id="authError" role="alert"></div>
+
+      <p class="auth-foot">
+        بالمتابعة أنت توافق على حفظ بيانات حسابك لغرض تسجيل الدخول فقط،
+        ولا تُستخدم في أي غرض آخر.
+      </p>
+
     </div>
   </div>
 </section>
@@ -690,7 +794,7 @@ ul, ol { list-style: none; }
     <div class="page-head">
       <div>
         <h1 class="page-title">المواد</h1>
-        <p class="page-sub" id="librarySub">اختار مادة عشان تشوف ملفاتها وفيديوهاتها.</p>
+        <p class="page-sub" id="librarySub">اختر مادة لأجل تشوف ملفاتها وفيديوهاتها.</p>
       </div>
       <div id="userChipWrap"></div>
     </div>
@@ -699,8 +803,8 @@ ul, ol { list-style: none; }
 
     <div class="empty hidden" id="subjectsEmpty">
       <div class="em-icon">📂</div>
-      <div class="em-title">مفيش مواد لسه</div>
-      <div class="em-sub">أول ما الأدمن يضيف مادة، هتلاقيها هنا على طول.</div>
+      <div class="em-title">لا توجد مواد بعد</div>
+      <div class="em-sub">ستظهر المواد هنا فور إضافتها من لوحة التحكم.</div>
     </div>
   </div>
 </section>
@@ -738,8 +842,8 @@ ul, ol { list-style: none; }
 
     <div class="empty hidden" id="itemsEmpty">
       <div class="em-icon">📭</div>
-      <div class="em-title">مفيش حاجة هنا لسه</div>
-      <div class="em-sub">المادة دي مفيهاش ملفات من النوع ده لحد دلوقتي.</div>
+      <div class="em-title">لا يوجد محتوى بعد</div>
+      <div class="em-sub">لا توجد ملفات من هذا النوع في هذه المادة حتى الآن.</div>
     </div>
   </div>
 </section>
@@ -767,7 +871,7 @@ ul, ol { list-style: none; }
       <div class="card gate-card" style="padding:28px">
         <div class="auth-logo" style="margin-bottom:16px">🔐</div>
         <h2 style="font-size:1.2rem;font-weight:800">كلمة سر الأدمن</h2>
-        <p class="muted" style="font-size:0.85rem;margin:6px 0 20px;line-height:1.8">مفيش حد يدخل هنا من غير الكلمة دي.</p>
+        <p class="muted" style="font-size:0.85rem;margin:6px 0 20px;line-height:1.8">لا يمكن الدخول إلى هذه اللوحة دون كلمة المرور.</p>
 
         <div class="field" style="margin-bottom:14px">
           <label for="adminPass">كلمة السر</label>
@@ -784,7 +888,7 @@ ul, ol { list-style: none; }
       <div class="admin-head">
         <div>
           <h1 class="page-title">لوحة التحكم</h1>
-          <p class="page-sub">أضف وعدّل وامسح المواد والملفات والفيديوهات.</p>
+          <p class="page-sub">أضف وعدّل واحذف المواد والملفات والفيديوهات.</p>
         </div>
       </div>
 
@@ -848,7 +952,7 @@ ul, ol { list-style: none; }
             <div class="field span-2">
               <label for="itemFile">ارفع الملف</label>
               <input class="input" id="itemFile" type="file" accept=".pdf,video/*,image/*" />
-              <span class="hint">أو سيب الملف فاضي وحط لينك مباشر تحت.</span>
+              <span class="hint">أو اتركه فارغًا وأضف رابطًا مباشرًا أدناه.</span>
             </div>
             <div class="field span-2">
               <label for="itemUrl">لينك مباشر (بديل عن الرفع)</label>
@@ -884,7 +988,7 @@ ul, ol { list-style: none; }
           <div style="margin-top:16px">
             <button class="btn btn-primary" id="changePassBtn" type="button">حفظ كلمة السر</button>
           </div>
-          <p class="hint" style="margin-top:12px">الكلمة بتتخزن مشفّرة (SHA-256)، مش نص عادي.</p>
+          <p class="hint" style="margin-top:12px">تُحفظ كلمة المرور مشفّرة بخوارزمية SHA-256.</p>
         </div>
 
         <div class="card" style="padding:20px;margin-bottom:16px">
@@ -902,8 +1006,8 @@ ul, ol { list-style: none; }
 
         <div class="card" style="padding:20px;border-color:rgba(248,113,113,.28)">
           <h3 style="font-size:0.98rem;font-weight:800;margin-bottom:8px;color:#FCA5A5">منطقة الخطر</h3>
-          <p class="muted" style="font-size:0.82rem;line-height:1.8;margin-bottom:14px">مسح كل المواد والملفات من قاعدة البيانات. مش هينفع ترجع.</p>
-          <button class="btn btn-danger" id="wipeBtn" type="button">مسح كل البيانات</button>
+          <p class="muted" style="font-size:0.82rem;line-height:1.8;margin-bottom:14px">حذف كل المواد والملفات من قاعدة البيانات. لا يمكن التراجع.</p>
+          <button class="btn btn-danger" id="wipeBtn" type="button">حذف جميع البيانات</button>
         </div>
       </div>
     </div>
@@ -933,8 +1037,12 @@ ul, ol { list-style: none; }
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {
   getAuth,
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
+  updateProfile,
   onAuthStateChanged,
   signOut
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
@@ -1004,8 +1112,7 @@ let app = null;
 let auth = null;
 let db = null;
 let storage = null;
-let recaptchaVerifier = null;
-let confirmationResult = null;
+
 
 /* ──────────────────────────────────────────────────────────────────────────
    3. Tiny helpers
@@ -1146,8 +1253,9 @@ async function hashPassword(password, salt) {
    ────────────────────────────────────────────────────────────────────────── */
 function boot() {
   if (!IS_CONFIGURED) {
-    showError($('phoneError'), 'لسه محتاج تحط بيانات Firebase في أول الكود (FIREBASE_CONFIG). من غيرها الموقع مش هيشتغل.');
-    $('sendCodeBtn').disabled = true;
+    showError($('authError'), 'لم يتم إعداد بيانات Firebase بعد. راجع قسم FIREBASE_CONFIG في بداية الكود.');
+    $('authSubmit').disabled = true;
+    $('googleBtn').disabled = true;
     return;
   }
 
@@ -1157,7 +1265,6 @@ function boot() {
   storage = getStorage(app);
 
   auth.languageCode = 'ar';
-  recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptchaHost', { size: 'invisible' });
 
   onAuthStateChanged(auth, (user) => {
     state.user = user;
@@ -1178,21 +1285,23 @@ function boot() {
   loadSiteTitle();
 }
 
-async function ensureUserDoc(user) {
+async function ensureUserDoc(user, name) {
   try {
     const userRef = doc(db, 'users', user.uid);
     const snapshot = await getDoc(userRef);
+    const profile = {
+      email: user.email || '',
+      name: name || user.displayName || '',
+      photoURL: user.photoURL || '',
+      lastSeen: serverTimestamp()
+    };
     if (!snapshot.exists()) {
-      await setDoc(userRef, {
-        phone: user.phoneNumber || '',
-        createdAt: serverTimestamp(),
-        lastSeen: serverTimestamp()
-      });
+      await setDoc(userRef, Object.assign({ createdAt: serverTimestamp() }, profile));
     } else {
-      await updateDoc(userRef, { lastSeen: serverTimestamp() });
+      await updateDoc(userRef, profile);
     }
   } catch (error) {
-    /* reading users may be restricted — not fatal */
+    /* profile writes may be restricted — never fatal for sign-in */
   }
 }
 
@@ -1203,106 +1312,180 @@ function renderUserChip() {
     wrap.innerHTML = '';
     return;
   }
-  wrap.innerHTML = '<span class="chip chip-accent">📱 ' + esc(state.user.phoneNumber || '') + '</span>';
+  const label = state.user.displayName || state.user.email || 'حسابي';
+  wrap.innerHTML = '<span class="chip chip-accent">👤 ' + esc(label) + '</span>';
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
    7. Auth UI
    ────────────────────────────────────────────────────────────────────────── */
+let authMode = 'signin';
+
 function bindAuthUi() {
-  $('sendCodeBtn').addEventListener('click', sendCode);
-  $('verifyBtn').addEventListener('click', verifyCode);
-  $('backToPhoneBtn').addEventListener('click', () => {
-    $('step-otp').classList.remove('is-active');
-    $('step-phone').classList.add('is-active');
-    clearError($('otpError'));
+  qsa('.auth-tab').forEach((tab) => {
+    tab.addEventListener('click', () => setAuthMode(tab.getAttribute('data-mode')));
   });
-  $('otpInput').addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') verifyCode();
+
+  $('authForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitAuth();
   });
-  $('phoneInput').addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') sendCode();
+
+  $('googleBtn').addEventListener('click', signInWithGoogle);
+  $('forgotBtn').addEventListener('click', resetPassword);
+
+  $('togglePassBtn').addEventListener('click', () => {
+    const field = $('passwordInput');
+    const isHidden = field.type === 'password';
+    field.type = isHidden ? 'text' : 'password';
+    $('togglePassBtn').textContent = isHidden ? '🙈' : '👁';
+    $('togglePassBtn').setAttribute('aria-label', isHidden ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+  });
+
+  $('emailInput').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      $('passwordInput').focus();
+    }
   });
 }
 
-function fullPhone() {
-  const code = $('countryCode').value.trim().replace(/\s+/g, '');
-  const number = $('phoneInput').value.trim().replace(/[\s\-()]/g, '').replace(/^0+/, '');
-  return code + number;
+function setAuthMode(mode) {
+  authMode = mode === 'signup' ? 'signup' : 'signin';
+  const isSignup = authMode === 'signup';
+
+  qsa('.auth-tab').forEach((tab) => {
+    const on = tab.getAttribute('data-mode') === authMode;
+    tab.classList.toggle('is-active', on);
+    tab.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+
+  $('nameField').hidden = !isSignup;
+  $('authSubmit').textContent = isSignup ? 'إنشاء الحساب' : 'تسجيل الدخول';
+  $('passwordHint').textContent = isSignup ? '٦ أحرف على الأقل.' : '';
+  $('passwordInput').setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+  $('forgotBtn').classList.toggle('hidden', isSignup);
+  clearError($('authError'));
 }
 
-async function sendCode() {
-  clearError($('phoneError'));
-  const phone = fullPhone();
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+}
 
-  if (phone.replace(/\D/g, '').length < 10) {
-    showError($('phoneError'), 'اكتب رقم تليفون صحيح بالكود الدولي.');
+async function submitAuth() {
+  clearError($('authError'));
+
+  const email = $('emailInput').value.trim();
+  const password = $('passwordInput').value;
+  const name = $('nameInput').value.trim();
+  const isSignup = authMode === 'signup';
+
+  if (!isValidEmail(email)) {
+    showError($('authError'), 'أدخل بريدًا إلكترونيًا صحيحًا.');
+    $('emailInput').focus();
+    return;
+  }
+  if (password.length < 6) {
+    showError($('authError'), 'كلمة المرور يجب ألا تقل عن ٦ أحرف.');
+    $('passwordInput').focus();
+    return;
+  }
+  if (isSignup && name.length < 2) {
+    showError($('authError'), 'أدخل اسمك الكامل.');
+    $('nameInput').focus();
     return;
   }
 
-  const button = $('sendCodeBtn');
+  const button = $('authSubmit');
   button.disabled = true;
-  button.innerHTML = '<span class="spinner"></span> بنبعت…';
+  button.innerHTML = '<span class="spinner"></span> جارٍ التنفيذ…';
 
   try {
-    confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
-    $('otpHint').textContent = 'بعتنالك كود على ' + phone;
-    $('step-phone').classList.remove('is-active');
-    $('step-otp').classList.add('is-active');
-    $('otpInput').value = '';
-    $('otpInput').focus();
+    if (isSignup) {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      if (name) {
+        try {
+          await updateProfile(credential.user, { displayName: name });
+        } catch (error) {
+          /* the profile photo/name update is optional */
+        }
+      }
+      await ensureUserDoc(credential.user, name);
+      renderUserChip();
+      toast('تم إنشاء الحساب بنجاح', 'ok');
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast('تم تسجيل الدخول', 'ok');
+    }
   } catch (error) {
-    showError($('phoneError'), translateAuthError(error));
-    try { recaptchaVerifier.clear(); } catch (e) { /* ignore */ }
-    recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptchaHost', { size: 'invisible' });
+    showError($('authError'), translateAuthError(error));
   } finally {
     button.disabled = false;
-    button.textContent = 'ابعت الكود';
+    button.textContent = isSignup ? 'إنشاء الحساب' : 'تسجيل الدخول';
   }
 }
 
-async function verifyCode() {
-  clearError($('otpError'));
-  const code = $('otpInput').value.trim();
-
-  if (code.length < 4) {
-    showError($('otpError'), 'اكتب الكود اللي وصلك.');
-    return;
-  }
-  if (!confirmationResult) {
-    showError($('otpError'), 'اطلب الكود تاني الأول.');
-    return;
-  }
-
-  const button = $('verifyBtn');
+async function signInWithGoogle() {
+  clearError($('authError'));
+  const button = $('googleBtn');
   button.disabled = true;
-  button.innerHTML = '<span class="spinner"></span> بنتحقق…';
+  button.innerHTML = '<span class="spinner"></span> جارٍ الاتصال…';
 
   try {
-    await confirmationResult.confirm(code);
-    confirmationResult = null;
-    toast('أهلاً بيك 👋', 'ok');
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    await signInWithPopup(auth, provider);
+    toast('تم تسجيل الدخول', 'ok');
   } catch (error) {
-    showError($('otpError'), translateAuthError(error));
+    const code = (error && error.code) || '';
+    if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+      showError($('authError'), translateAuthError(error));
+    }
   } finally {
     button.disabled = false;
-    button.textContent = 'تأكيد ودخول';
+    button.innerHTML = '<span class="g-icon" aria-hidden="true">G</span> المتابعة بحساب Google';
+  }
+}
+
+async function resetPassword() {
+  clearError($('authError'));
+  const email = $('emailInput').value.trim();
+
+  if (!isValidEmail(email)) {
+    showError($('authError'), 'اكتب بريدك الإلكتروني أولًا، ثم اضغط «نسيت كلمة المرور».');
+    $('emailInput').focus();
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    toast('أرسلنا رابط استعادة كلمة المرور إلى بريدك', 'ok');
+  } catch (error) {
+    showError($('authError'), translateAuthError(error));
   }
 }
 
 function translateAuthError(error) {
   const code = (error && error.code) || '';
   const map = {
-    'auth/invalid-phone-number': 'الرقم مش صح. اتأكد من الكود الدولي.',
-    'auth/too-many-requests': 'محاولات كتير. استنى شوية وجرب تاني.',
-    'auth/invalid-verification-code': 'الكود غلط. راجعه وجرب تاني.',
-    'auth/code-expired': 'الكود انتهت صلاحيته. اطلب واحد جديد.',
-    'auth/quota-exceeded': 'تجاوزنا الحد المسموح من الرسايل النهاردة.',
-    'auth/captcha-check-failed': 'التحقق الأمني فشل. حدّث الصفحة وجرب تاني.',
-    'auth/operation-not-allowed': 'تسجيل الدخول بالرقم مش مفعّل في Firebase.',
-    'auth/unauthorized-domain': 'الدومين ده مش مضاف في Firebase → Authentication → Settings → Authorized domains.'
+    'auth/invalid-email': 'البريد الإلكتروني غير صحيح.',
+    'auth/missing-email': 'أدخل البريد الإلكتروني.',
+    'auth/user-not-found': 'لا يوجد حساب مسجّل بهذا البريد.',
+    'auth/wrong-password': 'كلمة المرور غير صحيحة.',
+    'auth/invalid-credential': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    'auth/invalid-login-credentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    'auth/email-already-in-use': 'هذا البريد مستخدم بالفعل. جرّب تسجيل الدخول.',
+    'auth/weak-password': 'كلمة المرور ضعيفة. استخدم ٦ أحرف على الأقل.',
+    'auth/too-many-requests': 'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.',
+    'auth/operation-not-allowed': 'طريقة الدخول هذه غير مفعّلة في Firebase.',
+    'auth/popup-blocked': 'المتصفح منع النافذة المنبثقة. اسمح بها ثم أعد المحاولة.',
+    'auth/unauthorized-domain': 'هذا الدومين غير مضاف في Authorized domains داخل Firebase.',
+    'auth/account-exists-with-different-credential': 'هذا البريد مسجّل بطريقة دخول أخرى.',
+    'auth/network-request-failed': 'تعذّر الاتصال بالشبكة. تحقق من الإنترنت.',
+    'auth/requires-recent-login': 'أعد تسجيل الدخول لإتمام هذه العملية.',
+    'auth/configuration-not-found': 'إعدادات المصادقة غير مكتملة في Firebase.'
   };
-  return map[code] || (error && error.message) || 'حصلت مشكلة، جرب تاني.';
+  return map[code] || (error && error.message) || 'تعذّر إتمام العملية. حاول مرة أخرى.';
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -1319,7 +1502,7 @@ function startLiveData() {
       renderAdminSubjects();
       fillSubjectSelect();
     },
-    (error) => toast('مشكلة في تحميل المواد: ' + error.message, 'bad')
+    (error) => toast('تعذّر تحميل المواد: ' + error.message, 'bad')
   );
 
   state.unsubItems = onSnapshot(
@@ -1329,7 +1512,7 @@ function startLiveData() {
       renderItems();
       renderAdminItems();
     },
-    (error) => toast('مشكلة في تحميل الملفات: ' + error.message, 'bad')
+    (error) => toast('تعذّر تحميل الملفات: ' + error.message, 'bad')
   );
 }
 
@@ -1374,7 +1557,7 @@ function bindLibraryUi() {
 
   $('logoutBtn').addEventListener('click', async () => {
     await signOut(auth);
-    toast('خرجت');
+    toast('تم تسجيل الخروج');
   });
 
   $('backToLibraryBtn').addEventListener('click', () => {
@@ -1414,10 +1597,10 @@ function renderSubjects() {
 
   if (!list.length) {
     empty.classList.remove('hidden');
-    empty.querySelector('.em-title').textContent = term ? 'مفيش نتايج' : 'مفيش مواد لسه';
+    empty.querySelector('.em-title').textContent = term ? 'لا توجد نتائج' : 'لا توجد مواد بعد';
     empty.querySelector('.em-sub').textContent = term
-      ? 'جرّب كلمة تانية.'
-      : 'أول ما الأدمن يضيف مادة، هتلاقيها هنا على طول.';
+      ? 'جرّب كلمة بحث أخرى.'
+      : 'ستظهر المواد هنا فور إضافتها من لوحة التحكم.';
     return;
   }
 
@@ -1436,7 +1619,7 @@ function renderSubjects() {
     card.innerHTML =
       '<div class="subject-icon">' + esc(subject.icon || '📘') + '</div>' +
       '<div class="subject-name">' + esc(subject.name || 'بدون اسم') + '</div>' +
-      '<div class="subject-desc">' + esc(subject.description || 'مفيش وصف') + '</div>' +
+      '<div class="subject-desc">' + esc(subject.description || 'لا يوجد وصف') + '</div>' +
       '<div class="subject-meta">' +
         '<span class="chip">📄 ' + pdfs + '</span>' +
         '<span class="chip">🎬 ' + videos + '</span>' +
@@ -1535,7 +1718,7 @@ function renderItems() {
 
 function openItem(item) {
   if (!item.url) {
-    toast('الملف ده ملوش لينك', 'bad');
+    toast('لا يوجد رابط لهذا الملف', 'bad');
     return;
   }
 
@@ -1588,7 +1771,7 @@ function bindAdminUi() {
     $('adminGate').classList.remove('hidden');
     $('adminLockBtn').classList.add('hidden');
     $('adminPass').value = '';
-    toast('اتقفلت لوحة التحكم');
+    toast('تم قفل لوحة التحكم');
   });
 
   qsa('.admin-tab').forEach((tab) => {
@@ -1629,7 +1812,7 @@ async function openAdmin() {
   if (snapshot && snapshot.firstTime) {
     $('adminGateError').classList.remove('hidden');
     $('adminGateError').className = 'banner warn';
-    $('adminGateError').textContent = 'أول مرة: اكتب كلمة السر اللي عايزها، وهتتحفظ. بعد كده مش هتدخل غير بيها.';
+    $('adminGateError').textContent = 'الإعداد الأول: اختر كلمة مرور للوحة التحكم، وستُحفظ ولن تتمكن من الدخول بعدها دونها.';
   }
 }
 
@@ -1648,7 +1831,7 @@ async function unlockAdmin() {
   const password = $('adminPass').value;
 
   if (!password || password.length < 4) {
-    showError($('adminGateError'), 'كلمة السر لازم ٤ حروف على الأقل.');
+    showError($('adminGateError'), 'كلمة المرور يجب ألا تقل عن ٤ أحرف.');
     return;
   }
 
@@ -1663,11 +1846,11 @@ async function unlockAdmin() {
       const salt = randomSalt();
       const hash = await hashPassword(password, salt);
       await setDoc(doc(db, 'settings', 'admin'), { hash, salt, updatedAt: serverTimestamp() });
-      toast('اتظبطت كلمة السر ✅', 'ok');
+      toast('تم تعيين كلمة المرور', 'ok');
     } else {
       const hash = await hashPassword(password, settings.salt || '');
       if (hash !== settings.hash) {
-        showError($('adminGateError'), 'كلمة السر غلط.');
+        showError($('adminGateError'), 'كلمة المرور غير صحيحة.');
         return;
       }
     }
@@ -1680,7 +1863,7 @@ async function unlockAdmin() {
     renderAdminSubjects();
     renderAdminItems();
   } catch (error) {
-    showError($('adminGateError'), 'مش قادر أتحقق: ' + (error.message || 'خطأ غير معروف'));
+    showError($('adminGateError'), 'تعذّر التحقق: ' + (error.message || 'خطأ غير معروف'));
   } finally {
     button.disabled = false;
     button.textContent = 'دخول';
@@ -1696,7 +1879,7 @@ async function addSubject() {
   const description = $('subjDesc').value.trim();
 
   if (!name) {
-    toast('اكتب اسم المادة', 'bad');
+    toast('أدخل اسم المادة', 'bad');
     return;
   }
 
@@ -1713,9 +1896,9 @@ async function addSubject() {
     $('subjName').value = '';
     $('subjDesc').value = '';
     $('subjIcon').value = '';
-    toast('اتضافت المادة ✅', 'ok');
+    toast('تمت إضافة المادة', 'ok');
   } catch (error) {
-    toast('مش قادر أضيف: ' + error.message, 'bad');
+    toast('تعذّرت الإضافة: ' + error.message, 'bad');
   } finally {
     button.disabled = false;
   }
@@ -1728,7 +1911,7 @@ function renderAdminSubjects() {
   host.innerHTML = '';
 
   if (!state.subjects.length) {
-    host.innerHTML = '<div class="empty"><div class="em-icon">📂</div><div class="em-title">مفيش مواد</div></div>';
+    host.innerHTML = '<div class="empty"><div class="em-icon">📂</div><div class="em-title">لا توجد مواد</div></div>';
     return;
   }
 
@@ -1755,7 +1938,7 @@ function renderAdminSubjects() {
     const del = document.createElement('button');
     del.className = 'btn btn-danger btn-sm';
     del.type = 'button';
-    del.textContent = 'مسح';
+    del.textContent = 'حذف';
     del.addEventListener('click', () => removeSubject(subject));
     actions.appendChild(del);
 
@@ -1773,13 +1956,13 @@ function editSubject(subject) {
     confirmLabel: 'حفظ',
     onConfirm: async () => {
       const name = $('mName').value.trim();
-      if (!name) throw new Error('اكتب اسم المادة');
+      if (!name) throw new Error('أدخل اسم المادة');
       await updateDoc(doc(db, 'subjects', subject.id), {
         name,
         icon: $('mIcon').value.trim() || '📘',
         description: $('mDesc').value.trim()
       });
-      toast('اتعدّلت ✅', 'ok');
+      toast('تم حفظ التعديل', 'ok');
     }
   });
 }
@@ -1787,17 +1970,17 @@ function editSubject(subject) {
 function removeSubject(subject) {
   const related = state.items.filter((item) => item.subjectId === subject.id);
   openModal({
-    title: 'مسح المادة',
+    title: 'حذف المادة',
     bodyHtml:
-      '<p style="line-height:1.9">هتمسح <b>' + esc(subject.name) + '</b> وكل اللي جواها (' + related.length + ' عنصر). مش هينفع ترجع.</p>',
-    confirmLabel: 'امسح',
+      '<p style="line-height:1.9">سيتم حذف <b>' + esc(subject.name) + '</b> وكل اللي جواها (' + related.length + ' عنصر). لا يمكن التراجع.</p>',
+    confirmLabel: 'حذف',
     tone: 'danger',
     onConfirm: async () => {
       const batch = writeBatch(db);
       related.forEach((item) => batch.delete(doc(db, 'items', item.id)));
       batch.delete(doc(db, 'subjects', subject.id));
       await batch.commit();
-      toast('اتمسحت', 'ok');
+      toast('تم الحذف', 'ok');
     }
   });
 }
@@ -1812,7 +1995,7 @@ function fillSubjectSelect() {
   select.innerHTML = '';
 
   if (!state.subjects.length) {
-    select.innerHTML = '<option value="">— ضيف مادة الأول —</option>';
+    select.innerHTML = '<option value="">— أضف مادة أولًا —</option>';
     return;
   }
 
@@ -1834,9 +2017,9 @@ async function saveItem() {
   const file = $('itemFile').files[0];
   const manualUrl = $('itemUrl').value.trim();
 
-  if (!subjectId) return toast('اختار مادة', 'bad');
-  if (!title) return toast('اكتب اسم الملف', 'bad');
-  if (!file && !manualUrl) return toast('ارفع ملف أو حط لينك', 'bad');
+  if (!subjectId) return toast('اختر مادة', 'bad');
+  if (!title) return toast('أدخل اسم الملف', 'bad');
+  if (!file && !manualUrl) return toast('ارفع ملفًا أو أضف رابطًا', 'bad');
 
   const button = $('addItemBtn');
   button.disabled = true;
@@ -1893,7 +2076,7 @@ async function saveItem() {
         fileName: fileName || undefined,
         size: size || undefined
       });
-      toast('اتعدّل ✅', 'ok');
+      toast('تم حفظ التعديل', 'ok');
     } else {
       await addDoc(collection(db, 'items'), {
         subjectId,
@@ -1906,12 +2089,12 @@ async function saveItem() {
         size,
         createdAt: serverTimestamp()
       });
-      toast('اتضاف ✅', 'ok');
+      toast('تمت الإضافة', 'ok');
     }
 
     resetItemForm();
   } catch (error) {
-    toast('مش قادر أحفظ: ' + (error.message || error.code || 'خطأ'), 'bad');
+    toast('تعذّر الحفظ: ' + (error.message || error.code || 'خطأ'), 'bad');
     $('uploadProgress').classList.add('hidden');
   } finally {
     button.disabled = false;
@@ -1935,7 +2118,7 @@ function renderAdminItems() {
   host.innerHTML = '';
 
   if (!state.items.length) {
-    host.innerHTML = '<div class="empty"><div class="em-icon">📭</div><div class="em-title">مفيش ملفات</div></div>';
+    host.innerHTML = '<div class="empty"><div class="em-icon">📭</div><div class="em-title">لا توجد ملفات</div></div>';
     return;
   }
 
@@ -1967,7 +2150,7 @@ function renderAdminItems() {
     const del = document.createElement('button');
     del.className = 'btn btn-danger btn-sm';
     del.type = 'button';
-    del.textContent = 'مسح';
+    del.textContent = 'حذف';
     del.addEventListener('click', () => removeItem(item));
     actions.appendChild(del);
 
@@ -1993,9 +2176,9 @@ function editItem(item) {
 
 function removeItem(item) {
   openModal({
-    title: 'مسح العنصر',
-    bodyHtml: '<p style="line-height:1.9">هتمسح <b>' + esc(item.title || 'العنصر') + '</b>. مش هينفع ترجع.</p>',
-    confirmLabel: 'امسح',
+    title: 'حذف العنصر',
+    bodyHtml: '<p style="line-height:1.9">سيتم حذف <b>' + esc(item.title || 'العنصر') + '</b>. لا يمكن التراجع.</p>',
+    confirmLabel: 'حذف',
     tone: 'danger',
     onConfirm: async () => {
       if (item.storagePath) {
@@ -2006,7 +2189,7 @@ function removeItem(item) {
         }
       }
       await deleteDoc(doc(db, 'items', item.id));
-      toast('اتمسح', 'ok');
+      toast('تم الحذف', 'ok');
     }
   });
 }
@@ -2018,8 +2201,8 @@ async function changeAdminPassword() {
   const pass = $('newPass').value;
   const pass2 = $('newPass2').value;
 
-  if (pass.length < 4) return toast('كلمة السر لازم ٤ حروف على الأقل', 'bad');
-  if (pass !== pass2) return toast('الكلمتين مش زي بعض', 'bad');
+  if (pass.length < 4) return toast('كلمة المرور يجب ألا تقل عن ٤ أحرف', 'bad');
+  if (pass !== pass2) return toast('كلمتا المرور غير متطابقتين', 'bad');
 
   const button = $('changePassBtn');
   button.disabled = true;
@@ -2030,9 +2213,9 @@ async function changeAdminPassword() {
     await setDoc(doc(db, 'settings', 'admin'), { hash, salt, updatedAt: serverTimestamp() });
     $('newPass').value = '';
     $('newPass2').value = '';
-    toast('اتغيّرت كلمة السر ✅', 'ok');
+    toast('تم تغيير كلمة المرور', 'ok');
   } catch (error) {
-    toast('مش قادر أحفظ: ' + error.message, 'bad');
+    toast('تعذّر الحفظ: ' + error.message, 'bad');
   } finally {
     button.disabled = false;
   }
@@ -2044,17 +2227,17 @@ async function saveSiteTitle() {
     await setDoc(doc(db, 'settings', 'site'), { title }, { merge: true });
     state.siteTitle = title;
     applySiteTitle();
-    toast('اتحفظ ✅', 'ok');
+    toast('تم الحفظ', 'ok');
   } catch (error) {
-    toast('مش قادر أحفظ: ' + error.message, 'bad');
+    toast('تعذّر الحفظ: ' + error.message, 'bad');
   }
 }
 
 function wipeData() {
   openModal({
-    title: 'مسح كل البيانات',
-    bodyHtml: '<p style="line-height:1.9">هتمسح كل المواد وكل الملفات من قاعدة البيانات. الخطوة دي <b>مش بترجع</b>.</p>',
-    confirmLabel: 'امسح كل حاجة',
+    title: 'حذف جميع البيانات',
+    bodyHtml: '<p style="line-height:1.9">سيتم حذف جميع المواد والملفات من قاعدة البيانات. هذه الخطوة <b>لا يمكن التراجع عنها</b>.</p>',
+    confirmLabel: 'حذف كل البيانات',
     tone: 'danger',
     onConfirm: async () => {
       let removed = 0;
@@ -2071,7 +2254,7 @@ function wipeData() {
         await deleteDoc(doc(db, 'items', item.id));
         removed += 1;
       }
-      toast('اتمسح ' + removed + ' عنصر', 'ok');
+      toast('تم الحذف ' + removed + ' عنصر', 'ok');
     }
   });
 }
