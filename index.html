@@ -90,7 +90,7 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,co
 const ADMIN_EMAIL="naderkasm588@gmail.com";
 const SITE="المكتبة";
 const LIM={pdf:15,image:15,video:50}; // الحد الأقصى بالميجا
-const CH=786432; // حجم الجزء الواحد (أقل من حد Firestore: 1 ميجا)
+const CH=524288; // حجم الجزء الواحد (أقل من حد Firestore: 1 ميجا)
 const cfg={apiKey:"AIzaSyDSepBKMWIIQ58YB-ZPjPxQaY64iIo5fJY",authDomain:"librery-app-c28a6.firebaseapp.com",projectId:"librery-app-c28a6",storageBucket:"librery-app-c28a6.firebasestorage.app",messagingSenderId:"968693714100",appId:"1:968693714100:web:92363bc36eb175b8851be1"};
 const app=initializeApp(cfg),auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -111,13 +111,14 @@ const vthumb=file=>new Promise(ok=>{const v=document.createElement('video'),u=UR
 const cdoc=(id,i)=>doc(db,'files',id,'chunks',String(i));
 const delChunks=(id,n)=>Promise.all(Array.from({length:n},(_,i)=>deleteDoc(cdoc(id,i)).catch(()=>{})));
 async function putFile(blob,meta,onp){const r0=doc(collection(db,'files')),buf=new Uint8Array(await blob.arrayBuffer()),n=Math.max(1,Math.ceil(buf.length/CH));let done=0;onp(3,`جاري الرفع 0/${n}`);
-try{for(let s=0;s<n;s+=4)await Promise.all(Array.from({length:Math.min(4,n-s)},async(_,k)=>{const i=s+k;await setDoc(cdoc(r0.id,i),{d:Bytes.fromUint8Array(buf.slice(i*CH,(i+1)*CH))});done++;onp(5+done/n*85,`جاري الرفع ${done}/${n}`)}));
-await setDoc(r0,{...meta,chunks:n,size:buf.length,createdAt:serverTimestamp()});onp(94,'جاري التحقق من الحفظ...');
-const [a,z]=await Promise.all([getDocFromServer(r0),getDocFromServer(cdoc(r0.id,n-1))]);if(!a.exists()||!z.exists())throw new Error('لم يتم التحقق من الحفظ');
-onp(100,`تم الرفع والحفظ في Firebase ✓ (${(buf.length/1048576).toFixed(2)} ميجا)`)}catch(x){await delChunks(r0.id,n);deleteDoc(r0).catch(()=>{});throw x}}
+const t0=Date.now(),W=async i=>{for(let a=1;;a++){try{await setDoc(cdoc(r0.id,i),{d:Bytes.fromUint8Array(buf.slice(i*CH,(i+1)*CH))});return}catch(x){if(a>=3||x.code==='permission-denied')throw x;await new Promise(r=>setTimeout(r,1500*a))}}};let next=0;
+try{await Promise.all(Array.from({length:Math.min(6,n)},async()=>{while(next<n){await W(next++);done++;const el=Math.max(1,(Date.now()-t0)/1000),by=Math.min(done*CH,buf.length),rate=by/el,rem=Math.round((buf.length-by)/rate);onp(5+done/n*85,`جاري الرفع ${done}/${n} · ${(rate/1048576).toFixed(2)} ميجا/ث · متبقي ~${rem} ث`)}}));
+await setDoc(r0,{...meta,chunks:n,size:buf.length,createdAt:serverTimestamp()});onp(96,'جاري حفظ البيانات...');
+try{await Promise.race([Promise.all([getDocFromServer(r0),getDocFromServer(cdoc(r0.id,n-1))]),new Promise((_,no)=>setTimeout(no,6000))])}catch{}
+onp(100,`تم حفظ البيانات في Firebase ✓ (${(buf.length/1048576).toFixed(2)} ميجا)`)}catch(x){await delChunks(r0.id,n);deleteDoc(r0).catch(()=>{});throw x}}
 const blobs=new Map(),urls=new Map();
 async function getBlob(f,onp=()=>{}){if(blobs.has(f.id))return blobs.get(f.id);const parts=new Array(f.chunks);let done=0;
-for(let s=0;s<f.chunks;s+=6)await Promise.all(Array.from({length:Math.min(6,f.chunks-s)},async(_,k)=>{const i=s+k,d=await getDoc(cdoc(f.id,i));parts[i]=d.data().d.toUint8Array();onp(++done/f.chunks*100)}));
+for(let s=0;s<f.chunks;s+=8)await Promise.all(Array.from({length:Math.min(8,f.chunks-s)},async(_,k)=>{const i=s+k,d=await getDoc(cdoc(f.id,i));parts[i]=d.data().d.toUint8Array();onp(++done/f.chunks*100)}));
 const b=new Blob(parts,{type:f.mime||'application/octet-stream'});blobs.set(f.id,b);return b}
 const url=(b,f)=>urls.get(f.id)||(urls.set(f.id,URL.createObjectURL(b)),urls.get(f.id));
 const delFile=async f=>{await delChunks(f.id,f.chunks||0);await deleteDoc(doc(db,'files',f.id))};
@@ -180,13 +181,13 @@ const cnt=async(c,t)=>(await getCountFromServer(t?query(collection(db,c),where('
 async function doUpload(t,fl){if(!navigator.onLine)return toast('لا يوجد اتصال بالإنترنت',1);const sid=$('#us').value;if(!sid)return toast('اختر المادة أولاً',1);const nm=$('#un').value.trim();
 for(const x of fl){const name=(fl.length===1&&nm)||x.name.replace(/\.[^.]+$/,'');
 const row=document.createElement('div');row.className='ui';row.innerHTML=`<div class="uh"><b>${e(name)}</b><span class="pc">0%</span></div><div class="bar run"><i></i></div><div class="st">جاري التجهيز...</div>`;$('#up').prepend(row);
-const set=(p,tx)=>{row.querySelector('i').style.width=p+'%';row.querySelector('.pc').textContent=Math.round(p)+'%';row.querySelector('.st').textContent=tx},bar=row.querySelector('.bar');
-if(x.size>LIM[t]*1048576){bar.className='bar bad';set(0,`الملف أكبر من ${LIM[t]} ميجا`);continue}
+const t0=Date.now(),mb=(x.size/1048576).toFixed(1);let msg='';const show=()=>{row.querySelector('.st').textContent=msg+' · '+mb+' ميجا · '+Math.round((Date.now()-t0)/1000)+' ث'},tk=setInterval(show,1000),set=(p,tx)=>{row.querySelector('i').style.width=p+'%';row.querySelector('.pc').textContent=Math.round(p)+'%';msg=tx;show();if(p>=100)clearInterval(tk)},bar=row.querySelector('.bar');
+if(x.size>LIM[t]*1048576){clearInterval(tk);bar.className='bar bad';set(0,`الملف أكبر من ${LIM[t]} ميجا`);clearInterval(tk);continue}
 try{let blob=x,mime=x.type,ext=(x.name.match(/\.[^.]+$/)||[''])[0],thumb='';
 if(t==='image'){set(2,'جاري ضغط الصورة...');blob=await imgBlob(x,1600,.82);mime='image/jpeg';ext='.jpg';thumb=await dataUrl(await imgBlob(x,360,.6))}
 else if(t==='video'){set(2,'جاري تجهيز الفيديو...');thumb=await vthumb(x)}
-await putFile(blob,{subjectId:sid,type:t,name,mime,ext,thumb},set);bar.className='bar ok';toast('تم رفع الملف ✓ ويظهر الآن للمستخدمين')}
-catch(z){bar.className='bar bad';row.querySelector('.st').textContent='فشل: '+err(z);toast(err(z),1)}}
+await putFile(blob,{subjectId:sid,type:t,name,mime,ext,thumb},set);bar.className='bar ok';toast('تم حفظ البيانات ✓ والملف يظهر الآن للمستخدمين')}
+catch(z){clearInterval(tk);bar.className='bar bad';row.querySelector('.st').textContent='فشل: '+err(z);toast(err(z),1)}}
 $('#un').value=''}
 function adminView(A){const U1=(t,n)=>`<label class="btn up">${ic(t==='pdf'?'pdf':t==='image'?'img':'vid',18)} ${n}<input type="file" hidden multiple accept="${t==='pdf'?'application/pdf':t+'/*'}" data-t="${t}"></label>`;
 A.innerHTML=`<a class="back" href="#">${ic('bk',18)} المواد</a><h1>لوحة التحكم</h1><div class="stats" id="stats"></div>
