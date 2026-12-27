@@ -1,242 +1,354 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<title>المكتبة</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>معمل SQL</title>
+<meta name="claude:search" content="معمل SQL: محرر أونلاين لكتابة أوامر بأسلوب MySQL وتشغيلها في المتصفح. SQL online compiler with Code and Output tabs, line numbers and MySQL-style result tables, running on SQLite.">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F6F7FB;--card:#fff;--fg:#111827;--mut:#4B5563;--bd:#8A94A6;--bd2:#E2E5EC;--lk:#4338CA;--btn:#4338CA;--btnh:#3730A3;--ring:#C7D2FE;--inb:#fff;--hov:#F3F4F6;--ok:#15803D;--sh:0 8px 30px rgba(15,23,42,.07);color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#111A2E;--fg:#F3F4F6;--mut:#A8B0BF;--bd:#6B7686;--bd2:#243049;--lk:#A5B4FC;--btn:#4F46E5;--btnh:#4338CA;--ring:#3730A3;--inb:#0D1526;--hov:#172036;--ok:#4ADE80;--sh:0 8px 30px rgba(0,0,0,.4);color-scheme:dark}}
+:root{box-sizing:border-box;color-scheme:light;--bg:#fff;--bar:#f3f4f6;--ink:#17202e;--dim:#6b7280;--line:#dfe2e8;--kw:#000;--num:#087f79;--str:#c2185b;--brand:#4356d6;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#161b26;--bar:#202735;--ink:#e5e9f0;--dim:#9aa4b5;--line:#343d4f;--kw:#8fb4ff;--num:#5fd4c8;--str:#ff85ad;--brand:#8c9bff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#161b26;--bar:#202735;--ink:#e5e9f0;--dim:#9aa4b5;--line:#343d4f;--kw:#8fb4ff;--num:#5fd4c8;--str:#ff85ad;--brand:#8c9bff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:'Cairo',system-ui,Tahoma,sans-serif;line-height:1.6;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-a{color:var(--lk);text-decoration:none;font-weight:600}
-h1{font-size:clamp(24px,5vw,34px);font-weight:800;margin:8px 0 12px}
-h2{font-size:19px;display:flex;align-items:center;gap:8px;margin:28px 0 12px}
-.mut{color:var(--mut)}.c{text-align:center}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--bd2)}
-.brand{display:flex;align-items:center;gap:10px;color:var(--fg);font-size:20px}
-.tr{display:flex;align-items:center;gap:8px}
-.em{color:var(--mut);font-size:13px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ct{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
-.btn,.btn2{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 16px;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid transparent;white-space:nowrap}
-.btn{background:var(--btn);color:#fff}.btn:hover{background:var(--btnh)}
-.btn2{background:var(--card);color:var(--fg);border-color:var(--bd2)}.btn2:hover{background:var(--hov)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.sc{display:block;background:var(--card);border:1px solid var(--bd2);border-top:5px solid var(--c);border-radius:18px;padding:22px;color:var(--fg);box-shadow:var(--sh);transition:transform .15s}
-.sc:hover{transform:translateY(-4px)}
-.ci{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:#fff;margin-bottom:14px}
-.sc h3{margin:0 0 4px;font-size:19px}.sc p{margin:0;color:var(--mut);font-size:13px}
-.vbtn{display:flex;align-items:center;gap:14px;padding:18px 22px;border-radius:16px;background:var(--btn);color:#fff;margin:8px 0}
-.vbtn b{display:block;font-size:19px}.vbtn small{opacity:.9}
-.ri{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd2);border-radius:14px;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}
-.ri>svg{color:#DC2626;flex:none}.rn{flex:1;min-width:140px}.rn b{display:block;word-break:break-word}.rn small{color:var(--mut)}
-.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.im{padding:0;border:1px solid var(--bd2);border-radius:14px;overflow:hidden;background:var(--card);cursor:pointer;font:inherit;color:var(--fg)}
-.im img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.im span{display:block;padding:8px;font-size:13px}
-.vc{background:var(--card);border:1px solid var(--bd2);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
-.vt{position:relative;display:block;width:100%;padding:0;border:0;background:#000;cursor:pointer;aspect-ratio:16/9}
-.vt video,.vt img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.vt i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.28)}
-.vi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px}.vi b{word-break:break-word}
-.back{display:inline-flex;align-items:center;gap:4px;font-size:14px}
-.au{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 20px}
-.box{width:100%;max-width:420px;display:flex;flex-direction:column;gap:18px}
-@media(min-width:640px){.box{background:var(--card);border:1px solid var(--bd2);border-radius:22px;padding:40px;box-shadow:var(--sh)}}
-.box h1{margin:0}.box p{margin:0}
-.so{height:48px;border:1.5px solid var(--bd2);border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.so:hover{background:var(--hov)}
-.or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px}.or i{flex:1;height:1px;background:var(--bd2)}
-.lb{display:block;font-size:14px;font-weight:600;margin-bottom:8px}.lr{display:flex;justify-content:space-between;align-items:center}.lr a{font-size:13px}
-.in{width:100%;height:50px;border:1.5px solid var(--bd);border-radius:10px;padding:0 14px;font:inherit;font-size:16px;color:var(--fg);background:var(--inb)}
-.in:focus{outline:3px solid var(--ring);border-color:var(--lk)}
-.bt{height:52px;border:0;border-radius:10px;background:var(--btn);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;width:100%}.bt:hover{background:var(--btnh)}
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.stat{background:var(--card);border:1px solid var(--bd2);border-radius:14px;padding:16px}.stat b{display:block;font-size:30px;color:var(--lk)}.stat span{font-size:13px;color:var(--mut)}
-.p{background:var(--card);border:1px solid var(--bd2);border-radius:16px;padding:8px 20px 20px;margin-top:16px}
-.two{display:grid;gap:16px}@media(min-width:800px){.two{grid-template-columns:1fr 1fr}}
-.inl{display:flex;gap:8px;margin-bottom:12px}.inl .in{height:42px}
-.ar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd2);font-size:14px}.ar span{word-break:break-word}
-.d{color:#DC2626;background:none;border:0;cursor:pointer;padding:6px}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--bd2);white-space:nowrap}
-.md{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px}
-.mb{position:relative;width:100%;max-width:900px;max-height:100%;overflow:auto;background:var(--card);border-radius:16px;padding:44px 16px 16px}
-.mb video,.mb img{width:100%;max-height:70vh;object-fit:contain;background:#000;border-radius:10px;display:block}
-.mt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
-.x{position:absolute;top:8px;left:8px;background:var(--hov);border:0;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;color:var(--fg);cursor:pointer}
-.pv{max-height:72vh;overflow:auto;background:var(--hov);border-radius:10px;display:flex;flex-direction:column;gap:8px;padding:8px}.pv canvas{width:100%;display:block;background:#fff;border-radius:4px}.ups{display:flex;flex-wrap:wrap;gap:8px}.ups label{cursor:pointer}
-.mb iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;display:block;background:#000}.hint{margin:0;font-size:13px;color:var(--mut);line-height:1.7}
-.ui{border:1px solid var(--bd2);border-radius:12px;padding:12px;margin-top:10px;background:var(--card)}.uh{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:8px}.uh b{word-break:break-word}.pc{color:var(--lk);font-weight:700}
-.bar{height:10px;border-radius:6px;background:var(--hov);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--btn);transition:width .25s}.bar.ok i{background:#16A34A}.bar.bad i{background:#DC2626}
-.st{font-size:13px;margin-top:6px;color:var(--mut)}.bar.ok~.st{color:var(--ok);font-weight:700}.bar.bad~.st{color:#DC2626}
-.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:10px;z-index:30;font-size:14px}.toast.bad{background:#B91C1C}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+header,nav,.file{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line)}
+header b{color:var(--brand);font-size:1.35rem;margin-right:auto}
+nav{background:var(--bar)}
+button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-selected=true]{background:var(--line);font-weight:700}
+button:focus-visible{outline:3px solid var(--brand)}
+header b small{display:inline-block;font-size:.95rem;color:var(--ink)}
+nav{overflow-x:auto;gap:6px}nav button{padding:7px 10px;white-space:nowrap;flex:none}
+header{flex-wrap:wrap}.box{direction:ltr;overflow:auto;font:12px/1.4 'JetBrains Mono',monospace;margin:4px 0 14px}
+.row{display:flex;gap:8px;align-items:center;margin:4px 0}.row span{width:90px;overflow:hidden;white-space:nowrap}.row i{display:block;height:16px;background:var(--brand)}
+#sol{width:100%;min-height:110px;direction:ltr;font:13px 'JetBrains Mono',monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px}
+.pad{padding:12px;direction:rtl}.pad h3{margin:14px 0 6px;font-size:1rem}.pad button{margin:0 0 6px 6px}
+#ask{width:100%;font:inherit;padding:8px;min-height:64px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px}
+#ans{white-space:pre-wrap;line-height:1.7;unicode-bidi:plaintext;text-align:start}
+#run{background:#d81b5f;border-color:#d81b5f;color:#fff;font-weight:700}
+#run:disabled{opacity:.5}
+.file{justify-content:space-between;color:var(--dim);font-size:.9rem;padding-block:5px}
+section{flex:1;min-height:0;overflow:auto}
+section[hidden]{display:none}
+.ed{display:flex;min-height:100%;font:14px/22px 'JetBrains Mono',monospace}
+#nums{margin:0;padding:8px;min-width:42px;text-align:right;background:var(--bar);color:var(--dim);font:inherit}
+.stack{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden}
+.in{position:relative;min-width:max-content;min-height:100%}
+#hl,#code{margin:0;padding:8px 10px;font:inherit;white-space:pre;tab-size:2;letter-spacing:0;font-variant-ligatures:none}
+#hl{padding-right:40px}
+#code{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:transparent;caret-color:var(--ink)}
+.k{color:var(--kw);font-weight:700}.n{color:var(--num)}.s{color:var(--str)}.c{color:var(--dim)}
+#out{margin:0;padding:12px;font:13px/1.45 'JetBrains Mono',monospace}
+#out.err{color:var(--str);white-space:pre-wrap}
+#shade{position:fixed;inset:0;background:#0007;z-index:20}
+#menu{position:fixed;top:0;bottom:0;left:0;width:min(280px,82%);z-index:21;display:flex;flex-direction:column;gap:6px;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bar);transform:translateX(-105%);visibility:hidden;transition:transform .22s,visibility .22s}
+#menu.open{transform:none;visibility:visible}
+#menu button{text-align:start;padding:12px}
+button{transition:background .15s,transform .1s}button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+section{order:1}footer{order:2;padding:10px 12px;border-top:1px solid var(--line);background:var(--bar)}
+#run{width:100%;margin:0;padding:13px;font-size:1.05rem;border-radius:10px}
+nav{display:grid;grid-template-columns:1fr 1fr}nav button{border-radius:8px}
+nav button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:var(--bg)}
+#menu{transition:none}#menu.open{transition:transform .2s}
+.pad>button,#pick{padding:10px 14px;border-radius:9px}
+#menu h4{margin:12px 4px 2px;color:var(--dim);font-size:.85rem}
+.mh{display:flex;justify-content:space-between;align-items:center;font-size:1.15rem}
+#menu .mh button{padding:4px 11px}
+#menu button[data-t]{display:block;border-radius:10px;border-inline-start:4px solid transparent}
+#menu button small{display:block;color:var(--dim);font-size:.8rem}
+#menu button[aria-selected=true]{border-inline-start-color:var(--brand)}
+.head{direction:rtl;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}.head h2{margin:0;font-size:1.2rem}.head p{margin:2px 0 0;color:var(--dim)}
+#tg{margin:10px 12px 0}
+section:not([hidden]){animation:in .18s}@keyframes in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){section{animation:none!important}}
+#dialect{font:inherit;padding:4px 8px;border-radius:7px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,sendPasswordResetEmail,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,addDoc,setDoc,deleteDoc,onSnapshot,query,where,orderBy,limit,getDocs,getCountFromServer,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+<header><button id="burger" aria-label="القائمة" aria-expanded="false" aria-controls="menu">☰</button><b>&lt;/&gt; معمل SQL <small>𝑬𝒏𝒈 | 𝒏𝒂𝒅𝒆𝒓 𝒌𝒂𝒔𝒔𝒆𝒎</small></b><button id="theme" aria-label="Light or dark">☀</button></header>
+<nav><button id="tc" aria-selected="true">Code</button><button id="to" aria-selected="false">Output</button></nav>
+<footer><button id="run" disabled>Run ▶</button></footer>
+<div id="shade" hidden></div>
+<aside id="menu" aria-label="الأدوات" dir="rtl" inert>
+<div class="mh"><strong>الأدوات</strong><button id="close" aria-label="إغلاق">✕</button></div>
+<h4>الكتابة والفهم</h4>
+<button id="ta" data-t="تحليل وكتابة الكود"><b>تحليل وكتابة الكود</b><small>اكتشاف الأخطاء وكتابة استعلام من وصفك</small></button>
+<button id="ts" data-t="تنفيذ خطوة بخطوة"><b>تنفيذ خطوة بخطوة</b><small>نتيجة كل مرحلة في SELECT</small></button>
+<button id="te" data-t="مخطط الجداول"><b>مخطط الجداول</b><small>الأعمدة والمفاتيح والعلاقات</small></button>
+<h4>البيانات والتعلّم</h4>
+<button id="ti" data-t="استيراد البيانات"><b>استيراد البيانات</b><small>تحويل ملف CSV أو Excel لجدول</small></button>
+<button id="th" data-t="تحديات SQL"><b>تحديات SQL</b><small>أسئلة بتصحيح تلقائي</small></button>
+<button id="tr" data-t="مرجع الأوامر"><b>مرجع الأوامر</b><small>أمثلة جاهزة تتضاف للمحرر</small></button>
+</aside>
+<div class="file"><span id="title">queries.sql</span><select id="dialect" aria-label="نوع SQL"><option value="mysql">MySQL</option><option value="mssql">SQL Server</option></select><span id="time"></span></div>
+<section id="vc"><div class="ed"><pre id="nums"></pre><div class="stack"><div class="in"><pre id="hl" aria-hidden="true"></pre><textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="SQL code"></textarea></div></div></div></section>
+<section id="vo" hidden><button id="tg" data-t="الرسم البياني">رسم النتيجة بيانياً</button><pre id="out">دوس Run علشان تشوف النتيجة.</pre></section>
+<section id="va" class="pad" hidden><div class="head"><h2>تحليل وكتابة الكود</h2><p>حلّل كودك، أو اوصف المطلوب واستلم الاستعلام.</p></div>
+<button id="explain">حلّل الكود اللي في المحرر</button>
+<h3>اكتبلي كود</h3>
+<textarea id="ask" dir="auto" placeholder="مثال: هات إجمالي المبيعات لكل منتج"></textarea>
+<button id="write">اكتب الكود</button><button id="use" hidden>حطه في المحرر</button>
+<div id="ans" dir="auto" role="status">التحليل والكتابة بالذكاء الاصطناعي، فراجع النتيجة وجرّبها بـ Run.</div>
+</section>
+<section id="vr" class="pad" hidden><div class="head"><h2>مرجع الأوامر</h2></div><p>دوس على أي أمر، هيتضاف في آخر الكود. الأمثلة على جدول sales.</p></section>
+<section id="vs" class="pad" hidden><div class="head"><h2>تنفيذ خطوة بخطوة</h2></div><p>بيشرح آخر SELECT في المحرر مرحلة بمرحلة.</p><div id="steps"></div></section>
+<section id="ve" class="pad" hidden><div class="head"><h2>مخطط الجداول</h2><p>الجداول اللي في المحرر وعلاقاتها.</p></div><div id="erd" class="box"></div></section>
+<section id="vg" class="pad" hidden><div class="head"><h2>الرسم البياني</h2></div><p>بيرسم آخر نتيجة: أول عمود للأسماء وأول عمود رقمي للقيم.</p><button id="bar">أعمدة</button><button id="line">خط</button><div id="chart" class="box"></div></section>
+<section id="vh" class="pad" hidden><div class="head"><h2>تحديات SQL</h2><p>اختار التحدي، اكتب الحل، وصحّحه.</p></div><select id="pick" aria-label="التحدي"></select><h3 id="qq"></h3><div id="data" class="box"></div><textarea id="sol" spellcheck="false" aria-label="حلك" placeholder="SELECT ..."></textarea><button id="check">صحّح حلي</button><p id="verdict" role="status"></p></section>
+<section id="vi" class="pad" hidden><div class="head"><h2>استيراد البيانات</h2></div><p>ارفع ملف CSV أو Excel (xlsx)، وأول صف فيه أسماء الأعمدة. كل ورقة بتبقى جدول تقدر تستعلم عنه لحد ما تقفل الصفحة.</p><button id="choose">اختيار ملف من الجهاز</button><input type="file" id="file" hidden accept=".csv,.xlsx,text/csv,text/comma-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><p id="imp" role="status"></p></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const SAMPLE=`CREATE TABLE sales(
+  saleID INT PRIMARY KEY AUTO_INCREMENT,
+  productID INT,
+  quantity INT,
+  price DECIMAL(10,2),
+  saleDate DATE
+);
 
-const ADMIN_EMAIL="naderkasm588@gmail.com";
-const SITE="المكتبة";
-const LIM={pdf:100,image:20,video:500}; // الحد الأقصى بالميجا (على Storage نقدر نرفع أكبر بكتير)
-const cfg={apiKey:"AIzaSyDSepBKMWIIQ58YB-ZPjPxQaY64iIo5fJY",authDomain:"librery-app-c28a6.firebaseapp.com",projectId:"librery-app-c28a6",storageBucket:"librery-app-c28a6.firebasestorage.app",messagingSenderId:"968693714100",appId:"1:968693714100:web:92363bc36eb175b8851be1"};
-const app=initializeApp(cfg),auth=getAuth(app),st=getStorage(app);
-const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+INSERT INTO sales(productID, quantity, price, saleDate)
+VALUES
+(101, 5, 10.00, '2024-07-01'),
+(102, 3, 20.00, '2024-07-02');
 
-let U=null,adm=false,subs=[],files=[],unsubs=[],ready=0;
-const $=s=>document.querySelector(s),root=$('#root');
-const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const col=i=>`hsl(${(i*47+235)%360} 65% 42%)`;
-const toast=(m,bad)=>{const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)};
-const ER={'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة','auth/user-not-found':'الحساب غير موجود','auth/wrong-password':'كلمة المرور غير صحيحة','auth/email-already-in-use':'هذا البريد مسجل بالفعل','auth/weak-password':'كلمة المرور ضعيفة (6 أحرف على الأقل)','auth/invalid-email':'البريد غير صحيح','auth/too-many-requests':'محاولات كثيرة، حاول لاحقاً','auth/popup-closed-by-user':'تم إغلاق نافذة جوجل','permission-denied':'لا توجد صلاحية: انشر قواعد Firestore وStorage','storage/unauthorized':'لا توجد صلاحية رفع: انشر قواعد Storage','storage/canceled':'تم إلغاء الرفع','storage/retry-limit-exceeded':'الشبكة ضعيفة، حاول تاني'};
-const err=x=>ER[x.code]||'حدث خطأ: '+(x.code||x.message);
-const log=(type,f={})=>addDoc(collection(db,'events'),{type,uid:U.uid,email:U.email,fileId:f.id||'',fileName:f.name||'',at:serverTimestamp()}).catch(()=>{});
-
-/* ---------- أدوات الصور والفيديو ---------- */
-const dataUrl=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
-async function imgBlob(file,max,q){const bm=await createImageBitmap(file),r=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*r);c.height=Math.round(bm.height*r);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',q))}
-const vthumb=file=>new Promise(ok=>{const v=document.createElement('video'),u=URL.createObjectURL(file);v.muted=true;v.playsInline=true;v.preload='metadata';v.src=u;const end=r=>{URL.revokeObjectURL(u);ok(r)};setTimeout(()=>end(''),6000);v.onerror=()=>end('');v.onloadedmetadata=()=>{v.currentTime=Math.min(1,(v.duration||2)/2)};v.onseeked=()=>{try{const c=document.createElement('canvas'),r=Math.min(1,480/(v.videoWidth||480));c.width=Math.round(v.videoWidth*r);c.height=Math.round(v.videoHeight*r);c.getContext('2d').drawImage(v,0,0,c.width,c.height);end(c.toDataURL('image/jpeg',.6))}catch{end('')}}});
-
-/* ---------- تخزين الملفات على Firebase Storage (رفع مباشر بشريط تقدم) ---------- */
-async function putFile(blob,meta,onp){
-  const r0=doc(collection(db,'files'));
-  const path=`files/${r0.id}${meta.ext||''}`;
-  const task=uploadBytesResumable(ref(st,path),blob,{contentType:meta.mime||'application/octet-stream'});
-  await new Promise((ok,no)=>task.on('state_changed',
-    s=>{const p=s.bytesTransferred/s.totalBytes*100;
-      onp(Math.min(p,96),`جاري الرفع ${Math.round(p)}% · ${(s.bytesTransferred/1048576).toFixed(1)}/${(s.totalBytes/1048576).toFixed(1)} ميجا`)},
-    no,()=>ok()));
-  const dl=await getDownloadURL(task.snapshot.ref);
-  onp(97,'جاري حفظ البيانات...');
-  await setDoc(r0,{...meta,url:dl,path,size:blob.size,createdAt:serverTimestamp()});
-  onp(100,`تم حفظ البيانات في Firebase ✓ (${(blob.size/1048576).toFixed(2)} ميجا)`);
+SELECT * FROM sales;`;
+const code=$('code');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const TOK=/(--[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|''|[^'\\])*'?)|\b(\d+(?:\.\d+)?)\b|\b(SELECT|FROM|WHERE|CREATE|TABLE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|DROP|ALTER|ADD|PRIMARY|FOREIGN|KEY|REFERENCES|JOIN|LEFT|RIGHT|INNER|ON|GROUP|ORDER|BY|HAVING|LIMIT|AS|AND|OR|NOT|NULL|IN|LIKE|BETWEEN|DISTINCT|UNION|DESC|ASC|TOP|IDENTITY|SHOW|TABLES|DESCRIBE|VIEW|WITH)\b/gi;
+function paint(){
+  const v=code.value;let h='',i=0;
+  for(const m of v.matchAll(TOK)){h+=esc(v.slice(i,m.index))+`<span class="${m[1]?'c':m[2]?'s':m[3]?'n':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length}
+  $('hl').innerHTML=h+esc(v.slice(i))+'\n';
+  $('nums').textContent=v.split('\n').map((_,n)=>n+1).join('\n');
+  try{localStorage.setItem('sqlcode2',v)}catch(e){}
 }
-const blobs=new Map(),urls=new Map();
-async function getBlob(f,onp=()=>{}){
-  if(blobs.has(f.id))return blobs.get(f.id);
-  const res=await fetch(f.url);if(!res.ok)throw{code:'storage/unauthorized'};
-  const total=+res.headers.get('Content-Length')||f.size||0;
-  const reader=res.body.getReader(),parts=[];let got=0;
-  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;if(total)onp(got/total*98)}
-  const b=new Blob(parts,{type:f.mime||'application/octet-stream'});blobs.set(f.id,b);onp(100);return b;
+function toMySQL(sql){
+  const keep=[];
+  sql=sql.replace(/'(?:\\.|''|[^'\\])*'|--[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\//g,m=>{
+    if(m[0]==='#'&&$('dialect').value==='mssql')return m;
+    if(m[0]!=="'")return ' ';
+    keep.push(m.replace(/\\'/g,"''"));return `__S${keep.length-1}__`});
+  if($('dialect').value==='mssql')sql=tsql(sql);
+  sql=sql.replace(/@@VERSION\b/gi,'VERSION()');
+  return sql
+    .replace(/(\w+)\s+\w*INT(?:\(\d+\))?(\s+NOT\s+NULL)?\s+AUTO_INCREMENT(?!\s+PRIMARY)([^;]*?),\s*PRIMARY\s+KEY\s*\(\s*\1\s*\)/gi,'$1 INTEGER PRIMARY KEY AUTOINCREMENT$3')
+    .replace(/\b\w*INT(?:\(\d+\))?((?:\s+UNSIGNED|\s+NOT\s+NULL)*)\s+(?:PRIMARY\s+KEY\s+AUTO_INCREMENT|AUTO_INCREMENT\s+PRIMARY\s+KEY)/gi,'INTEGER PRIMARY KEY AUTOINCREMENT')
+    .replace(/\)\s*(?:ENGINE|DEFAULT\s+CHARSET|AUTO_INCREMENT)\s*=[^;]*/gi,')')
+    .replace(/\b(?:CREATE\s+DATABASE|USE)\b[^;]*;?/gi,'')
+    .replace(/\bTRUNCATE\s+(?:TABLE\s+)?/gi,'DELETE FROM ')
+    .replace(/\bSHOW\s+TABLES\b/gi,"SELECT name AS Tables FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+    .replace(/\b(?:DESCRIBE|DESC(?=\s+\w+\s*(?:;|$)))\s+(\w+)(?=\s*(?:;|$))/gim,(m,t)=>/order/i.test(t)?m:`SELECT name AS Field, type AS Type, CASE WHEN "notnull" THEN 'NO' ELSE 'YES' END AS "Null", CASE WHEN pk THEN 'PRI' ELSE '' END AS "Key" FROM pragma_table_info('${t}')`)
+    .replace(/__S(\d+)__/g,(m,n)=>keep[n]);
 }
-const url=(b,f)=>urls.get(f.id)||(urls.set(f.id,URL.createObjectURL(b)),urls.get(f.id));
-const delFile=async f=>{try{await deleteObject(ref(st,f.path))}catch{}await deleteDoc(doc(db,'files',f.id)).catch(()=>{})};
-
-const I={pdf:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',vid:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',dl:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',bk:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',tr:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',fo:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',sh:'<path d="M12 3l8 3v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'};
-const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
-const dlb=f=>`<button class="btn2" data-a="dl" data-id="${f.id}">${ic('dl',18)} تحميل</button>`;
-
-/* ---------- Auth ---------- */
-function authView(){const s=location.hash==='#signup';
-root.innerHTML=`<div class="au"><div class="box"><div><h1>${s?'إنشاء حساب جديد':'أهلاً بعودتك'}</h1><p class="mut">${s?'ابدأ في دقائق.':'سجّل دخولك للوصول إلى المواد.'}</p></div>
-<button class="so" id="g" type="button">المتابعة عبر Google</button><div class="or"><i></i><span>أو بالبريد الإلكتروني</span><i></i></div>
-<form id="af" style="display:flex;flex-direction:column;gap:18px">${s?'<div><label class="lb" for="n">الاسم الكامل</label><input class="in" id="n" name="name" autocomplete="name" required></div>':''}
-<div><label class="lb" for="e">البريد الإلكتروني</label><input class="in" id="e" name="email" type="email" autocomplete="email" required></div>
-<div><div class="lr"><label class="lb" for="p">كلمة المرور</label>${s?'':'<a href="#" id="fg">نسيت كلمة المرور؟</a>'}</div><input class="in" id="p" name="password" type="password" autocomplete="${s?'new':'current'}-password" minlength="6" required></div>
-<button class="bt">${s?'إنشاء الحساب':'تسجيل الدخول'}</button></form>
-<p class="mut c">${s?'لديك حساب؟ <a href="#">تسجيل الدخول</a>':'ليس لديك حساب؟ <a href="#signup">إنشاء حساب جديد</a>'}</p></div></div>`;
-$('#g').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(x=>toast(err(x),1));
-const fg=$('#fg');if(fg)fg.onclick=async ev=>{ev.preventDefault();const m=$('#e').value;if(!m)return toast('اكتب بريدك أولاً',1);try{await sendPasswordResetEmail(auth,m);toast('تم إرسال رابط إعادة التعيين لبريدك')}catch(x){toast(err(x),1)}};
-$('#af').onsubmit=async ev=>{ev.preventDefault();const m=$('#e').value,p=$('#p').value;try{if(s){const c=await createUserWithEmailAndPassword(auth,m,p);await updateProfile(c.user,{displayName:$('#n').value})}else await signInWithEmailAndPassword(auth,m,p)}catch(x){toast(err(x),1)}}}
-
-/* ---------- Shell & routing ---------- */
-function shell(){root.innerHTML=`<header class="top"><a class="brand" href="#">${ic('sh',30)}<b>${SITE}</b></a><div class="tr"><span class="em">${e(U.displayName||U.email)}</span>${adm?`<a class="btn2" href="#/admin">${ic('cog',18)}<span>لوحة التحكم</span></a>`:''}<button class="btn2" data-a="out">${ic('out',18)}<span>خروج</span></button></div></header><main class="ct" id="app"></main>`}
-function route(){if(!U)return authView();if(!$('#app'))shell();const A=$('#app');
-if(ready<3){A.innerHTML='<p class="mut">جاري التحميل...</p>';return}
-const h=location.hash.split('/');
-if(h[1]==='admin'&&adm)return adminView(A);
-if(h[1]==='s'){const s=subs.find(x=>x.id===h[2]);if(s)return h[3]==='v'?vidView(A,s):subView(A,s)}
-homeView(A)}
-function refresh(){if(!U||ready<3)return;if(location.hash==='#/admin'&&adm&&$('#al'))fill();else route()}
-const of=(s,t)=>files.filter(x=>x.subjectId===s&&x.type===t);
-
-function homeView(A){A.innerHTML=`<h1>أهلاً ${e(U.displayName||'بك')}</h1><p class="mut">اختر المادة لتفتح ملفاتها وفيديوهاتها.</p><div class="grid" style="margin-top:20px">${subs.map((s,i)=>`<a class="sc" style="--c:${col(i)}" href="#/s/${s.id}"><div class="ci">${ic('fo',28)}</div><h3>${e(s.name)}</h3><p>${of(s.id,'pdf').length} ملف · ${of(s.id,'video').length} فيديو · ${of(s.id,'image').length} صورة</p></a>`).join('')||'<p class="mut">لا توجد مواد بعد.</p>'}</div>`}
-function subView(A,s){const P=of(s.id,'pdf'),V=of(s.id,'video'),M=of(s.id,'image');
-A.innerHTML=`<a class="back" href="#">${ic('bk',18)} المواد</a><h1>${e(s.name)}</h1>
-<a class="vbtn" href="#/s/${s.id}/v">${ic('vid',30)}<span><b>شرح الفيديوهات</b><small>${V.length} فيديو</small></span></a>
-<h2>${ic('pdf')} ملفات PDF</h2>${P.map(f=>`<div class="ri">${ic('pdf',26)}<div class="rn"><b>${e(f.name)}</b></div><button class="btn" data-a="open" data-id="${f.id}">${ic('eye',18)} فتح</button>${dlb(f)}</div>`).join('')||'<p class="mut">لا توجد ملفات.</p>'}
-<h2>${ic('img')} الصور</h2><div class="imgs">${M.map(f=>`<button class="im" data-a="img" data-id="${f.id}"><img src="${f.thumb}" decoding="async" alt="${e(f.name)}"><span>${e(f.name)}</span></button>`).join('')||'<p class="mut">لا توجد صور.</p>'}</div>`}
-function vidView(A,s){const V=of(s.id,'video');
-A.innerHTML=`<a class="back" href="#/s/${s.id}">${ic('bk',18)} ${e(s.name)}</a><h1>شرح الفيديوهات</h1><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${V.map(f=>`<div class="vc"><button class="vt" data-a="play" data-id="${f.id}" aria-label="تشغيل">${f.thumb?`<img src="${f.thumb}" alt="">`:''}<i>${ic('vid',44)}</i></button><div class="vi"><b>${e(f.name)}</b>${dlb(f)}</div></div>`).join('')||'<p class="mut">لا توجد فيديوهات بعد.</p>'}</div>`}
-
-/* ---------- Modal, viewers, download ---------- */
-const closeM=()=>$('#m')?.remove();
-function modal(h){closeM();const m=document.createElement('div');m.id='m';m.className='md';m.innerHTML=`<div class="mb"><button class="x" data-a="close" aria-label="إغلاق">${ic('x',18)}</button>${h}</div>`;m.onclick=ev=>{if(ev.target===m)closeM()};document.body.append(m)}
-addEventListener('keydown',ev=>ev.key==='Escape'&&closeM());
-const wait=(f,txt)=>{modal(`<div class="pv" id="pv"><p class="mut c" id="pg">${txt} 0%</p></div><div class="mt"><b>${e(f.name)}</b>${dlb(f)}</div>`);return p=>{const g=$('#pg');if(g)g.textContent=txt+' '+Math.round(p)+'%'}};
-let pj;const loadPdfjs=()=>pj||(pj=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib)};s.onerror=no;document.head.append(s)}));
-async function showPdf(f){const pr=wait(f,'جاري فتح الملف...');
-try{const [L,b]=await Promise.all([loadPdfjs(),getBlob(f,pr)]);const d=await L.getDocument({data:await b.arrayBuffer()}).promise,box=$('#pv');if(!box)return;box.innerHTML='';const w=box.clientWidth-16;
-const io=new IntersectionObserver(es=>es.forEach(async en=>{if(!en.isIntersecting)return;io.unobserve(en.target);const c=en.target,pg=await d.getPage(+c.dataset.p),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:w/v0.width*Math.min(devicePixelRatio||1,2)});c.width=v.width;c.height=v.height;c.style.aspectRatio=v.width+'/'+v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}),{root:box,rootMargin:'600px'});
-const v1=(await d.getPage(1)).getViewport({scale:1});
-for(let i=1;i<=d.numPages;i++){const c=document.createElement('canvas');c.dataset.p=i;c.style.aspectRatio=v1.width+'/'+v1.height;box.append(c);io.observe(c)}}
-catch(x){closeM();toast(err(x),1)}}
-async function playVid(f){const pr=wait(f,'جاري تحميل الفيديو...');try{const b=await getBlob(f,pr),box=$('#pv');if(!box)return;box.outerHTML=`<video src="${url(b,f)}" poster="${f.thumb||''}" controls autoplay playsinline></video>`}catch(x){closeM();toast(err(x),1)}}
-async function viewImg(f){const pr=wait(f,'جاري التحميل...');try{const b=await getBlob(f,pr),box=$('#pv');if(!box)return;box.outerHTML=`<img src="${url(b,f)}" alt="${e(f.name)}">`}catch(x){closeM();toast(err(x),1)}}
-async function dl(f){log('download',f);toast('جاري التحميل...');try{const b=await getBlob(f),a=document.createElement('a');a.href=url(b,f);a.download=f.name+(f.ext||'');a.click()}catch(x){toast(err(x),1)}}
-
-/* ---------- Admin ---------- */
-const cnt=async(c,t)=>(await getCountFromServer(t?query(collection(db,c),where('type','==',t)):collection(db,c))).data().count;
-async function doUpload(t,fl){if(!navigator.onLine)return toast('لا يوجد اتصال بالإنترنت',1);const sid=$('#us').value;if(!sid)return toast('اختر المادة أولاً',1);const nm=$('#un').value.trim();
-for(const x of fl){const name=(fl.length===1&&nm)||x.name.replace(/\.[^.]+$/,'');
-const row=document.createElement('div');row.className='ui';row.innerHTML=`<div class="uh"><b>${e(name)}</b><span class="pc">0%</span></div><div class="bar"><i></i></div><div class="st">جاري التجهيز...</div>`;$('#up').prepend(row);
-const t0=Date.now(),mb=(x.size/1048576).toFixed(1);let msg='';const show=()=>{row.querySelector('.st').textContent=msg+' · '+mb+' ميجا · '+Math.round((Date.now()-t0)/1000)+' ث'},tk=setInterval(show,1000),set=(p,tx)=>{row.querySelector('i').style.width=p+'%';row.querySelector('.pc').textContent=Math.round(p)+'%';msg=tx;show();if(p>=100)clearInterval(tk)},bar=row.querySelector('.bar');
-if(x.size>LIM[t]*1048576){clearInterval(tk);bar.className='bar bad';set(0,`الملف أكبر من ${LIM[t]} ميجا`);clearInterval(tk);continue}
-try{let blob=x,mime=x.type,ext=(x.name.match(/\.[^.]+$/)||[''])[0],thumb='';
-if(t==='image'){set(2,'جاري ضغط الصورة...');blob=await imgBlob(x,1600,.82);mime='image/jpeg';ext='.jpg';thumb=await dataUrl(await imgBlob(x,360,.6))}
-else if(t==='video'){set(2,'جاري تجهيز الفيديو...');thumb=await vthumb(x)}
-set(3,'بدأ الرفع...');
-await putFile(blob,{subjectId:sid,type:t,name,mime,ext,thumb},set);bar.className='bar ok';toast('تم حفظ البيانات ✓ والملف يظهر الآن للمستخدمين')}
-catch(z){clearInterval(tk);bar.className='bar bad';row.querySelector('.st').textContent='فشل: '+err(z);toast(err(z),1)}}
-$('#un').value=''}
-function adminView(A){const U1=(t,n)=>`<label class="btn up">${ic(t==='pdf'?'pdf':t==='image'?'img':'vid',18)} ${n}<input type="file" hidden multiple accept="${t==='pdf'?'application/pdf':t+'/*'}" data-t="${t}"></label>`;
-A.innerHTML=`<a class="back" href="#">${ic('bk',18)} المواد</a><h1>لوحة التحكم</h1><div class="stats" id="stats"></div>
-<div class="two"><section class="p"><h2>المواد</h2><form id="fs" class="inl"><input class="in" id="sn" placeholder="اسم المادة" required><button class="btn">إضافة</button></form><div id="al"></div></section>
-<section class="p"><h2>رفع ملفات</h2><div style="display:flex;flex-direction:column;gap:10px"><select class="in" id="us"></select><input class="in" id="un" placeholder="اسم الملف (اختياري، لملف واحد)"><div class="ups">${U1('pdf','رفع PDF')}${U1('image','رفع صورة')}${U1('video','رفع فيديو')}</div><p class="hint">الحد الأقصى: PDF ${LIM.pdf} ميجا، صور ${LIM.image} ميجا (بتتضغط تلقائياً)، فيديو ${LIM.video} ميجا. الملفات بتترفع مباشرة على Firebase Storage بشريط تقدم حقيقي.</p><div id="up"></div></div></section></div>
-<section class="p"><h2>الملفات</h2><div id="af"></div></section><section class="p"><h2>المستخدمون</h2><div class="tw" id="au2"></div></section>`;
-fill();stats();users();
-$('#fs').onsubmit=async ev=>{ev.preventDefault();await addDoc(collection(db,'subjects'),{name:$('#sn').value.trim(),createdAt:serverTimestamp()});ev.target.reset()};
-A.querySelectorAll('input[type=file]').forEach(i=>i.onchange=async()=>{await doUpload(i.dataset.t,[...i.files]);i.value=''})}
-function fill(){const v=$('#us').value;
-$('#al').innerHTML=subs.map(s=>`<div class="ar"><span>${e(s.name)}</span><button class="d" data-a="dels" data-id="${s.id}" aria-label="حذف">${ic('tr',18)}</button></div>`).join('')||'<p class="mut">أضف أول مادة.</p>';
-$('#us').innerHTML='<option value="">اختر المادة</option>'+subs.map(s=>`<option value="${s.id}">${e(s.name)}</option>`).join('');$('#us').value=v;
-const T={pdf:'PDF',image:'صورة',video:'فيديو'};
-$('#af').innerHTML=files.slice().sort((a,b)=>(b.createdAt?.seconds??9e12)-(a.createdAt?.seconds??9e12)).map(f=>`<div class="ar"><span>${e(f.name)} <small class="mut">· ${T[f.type]} · ${e(subs.find(s=>s.id===f.subjectId)?.name||'')}</small></span><button class="d" data-a="delf" data-id="${f.id}" aria-label="حذف">${ic('tr',18)}</button></div>`).join('')||'<p class="mut">لا توجد ملفات.</p>'}
-async function stats(){const B=$('#stats');try{const [u,l,v,p,d]=await Promise.all([cnt('users'),cnt('events','login'),cnt('events','video'),cnt('events','pdf'),cnt('events','download')]);
-B.innerHTML=[[u,'مستخدم مسجل'],[l,'مرات تسجيل الدخول'],[v,'مشاهدات الفيديو'],[p,'مرات فتح PDF'],[d,'مرات التحميل'],[files.length,'إجمالي الملفات']].map(([n,t])=>`<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('')}catch(x){B.innerHTML='<p class="mut">تعذر تحميل الإحصائيات: تأكد من قواعد Firestore.</p>'}}
-async function users(){try{const q=await getDocs(query(collection(db,'users'),orderBy('lastLogin','desc'),limit(50)));
-$('#au2').innerHTML=`<table><tr><th>البريد</th><th>الاسم</th><th>مرات الدخول</th><th>آخر دخول</th></tr>${q.docs.map(d=>{const x=d.data();return `<tr><td>${e(x.email)}</td><td>${e(x.name)}</td><td>${x.loginCount||0}</td><td>${x.lastLogin?x.lastLogin.toDate().toLocaleString('ar-EG'):''}</td></tr>`}).join('')}</table>`}catch{}}
-
-/* ---------- Clicks ---------- */
-document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,f=files.find(x=>x.id===id);
-if(a==='out'){sessionStorage.removeItem('l'+U.uid);signOut(auth)}
-else if(a==='close')closeM();
-else if(a==='open'){log('pdf',f);showPdf(f)}
-else if(a==='dl')dl(f);
-else if(a==='play'){log('video',f);playVid(f)}
-else if(a==='img')viewImg(f);
-else if(a==='delf'&&confirm('حذف هذا الملف نهائياً؟')){await delFile(f);stats()}
-else if(a==='dels'&&confirm('حذف المادة وكل ملفاتها؟')){for(const x of files.filter(z=>z.subjectId===id))await delFile(x);await deleteDoc(doc(db,'subjects',id))}});
-addEventListener('hashchange',route);
-
-/* ---------- Auth state ---------- */
-onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];ready=0;U=u;adm=!!u&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase();
-if(!u){root.innerHTML='';return route()}
-shell();route();
-if(!sessionStorage['l'+u.uid]){sessionStorage['l'+u.uid]=1;setDoc(doc(db,'users',u.uid),{email:u.email,name:u.displayName||'',lastLogin:serverTimestamp(),loginCount:increment(1)},{merge:true}).catch(()=>{});log('login')}
-const t=x=>x.createdAt?.seconds??9e12,ld=(c,set,bit)=>onSnapshot(collection(db,c),s=>{set(s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>t(a)-t(b)));ready|=bit;refresh()},x=>toast('تعذر التحميل: '+x.code,1));
-unsubs=[ld('subjects',v=>subs=v,1),ld('files',v=>files=v,2)]});
+function tsql(sql){
+  sql=sql.replace(/\bN(?=__S\d)/g,'').replace(/^\s*GO\s*$/gim,';')
+    .replace(/\b(N?VARCHAR|VARBINARY)\s*\(\s*MAX\s*\)/gi,'TEXT')
+    .replace(/\b\w*INT((?:\s+NOT\s+NULL)?)\s+(?:IDENTITY(?:\s*\(\s*1\s*,\s*1\s*\))?((?:\s+NOT\s+NULL)?)\s+PRIMARY\s+KEY|PRIMARY\s+KEY\s+IDENTITY(?:\s*\(\s*1\s*,\s*1\s*\))?)/gi,'INTEGER PRIMARY KEY AUTOINCREMENT')
+    .replace(/\bISNULL\s*\(/gi,'IFNULL(')
+    .replace(/\bINFORMATION_SCHEMA\.TABLES\b/gi,"(SELECT name AS TABLE_NAME FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%')");
+  if(/\bIDENTITY\b/i.test(sql))throw Error('IDENTITY مدعوم بس بالشكل: INT IDENTITY(1,1) PRIMARY KEY');
+  if(/\bTOP\s*\(?\s*\d+\s*\)?\s*(PERCENT|WITH\s+TIES)/i.test(sql))throw Error('TOP PERCENT و WITH TIES مش مدعومين.');
+  let m;
+  while((m=/\bSELECT(\s+DISTINCT)?\s+TOP\s*(?:\(\s*(\d+)\s*\)|(\d+))/i.exec(sql))){
+    const head='SELECT'+(m[1]||''),rest=sql.slice(m.index+m[0].length);
+    let i=0,d=0;
+    for(;i<rest.length;i++){const c=rest[i];if(c==='(')d++;else if(c===')'){if(!d)break;d--}else if(!d&&(c===';'||/^\b(UNION|EXCEPT|INTERSECT)\b/i.test(rest.slice(i))&&!/\w/.test(rest[i-1]||'')))break}
+    sql=sql.slice(0,m.index)+head+rest.slice(0,i)+' LIMIT '+(m[2]||m[3])+' '+rest.slice(i);
+  }
+  return sql;
+}
+function ascii(r,dec){
+  const rows=r.values.slice(0,500).map(v=>v.map((x,i)=>x===null?'NULL':typeof x==='number'&&r.columns[i] in dec?x.toFixed(dec[r.columns[i]]):String(x)));
+  const w=r.columns.map((c,i)=>rows.reduce((a,v)=>Math.max(a,v[i].length),c.length));
+  const sep='+'+w.map(n=>'-'.repeat(n+2)).join('+')+'+';
+  const line=(v,raw)=>'| '+v.map((x,i)=>raw&&typeof raw[i]==='number'?x.padStart(w[i]):x.padEnd(w[i])).join(' | ')+' |';
+  return [sep,line(r.columns),sep,...rows.map((v,i)=>line(v,r.values[i])),sep].join('\n');
+}
+const VIEWS={c:'vc',o:'vo',a:'va',r:'vr',s:'vs',e:'ve',g:'vg',h:'vh',i:'vi'};
+function tab(k){for(const x in VIEWS)$(VIEWS[x]).scrollTop=0;for(const x in VIEWS){$(VIEWS[x]).hidden=x!==k;$('t'+x).setAttribute('aria-selected',x===k)}if(SQL&&k==='s')steps();if(SQL&&k==='e')erd();if(k==='g')chart()}
+let SQL;
+function run(){
+  if(!SQL)return;
+  const out=$('out'),t=performance.now(),db=makeDb();out.className='';
+  try{
+    const res=db.exec(toMySQL(code.value)),dec={};
+    (db.exec("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL")[0]?.values||[]).forEach(([s])=>{for(const m of s.matchAll(/(\w+)\s+DECIMAL\s*\(\s*\d+\s*,\s*(\d+)/gi))dec[m[1]]=+m[2]});
+    last=res[res.length-1]||null;
+    out.textContent=res.length?res.map(r=>ascii(r,dec)).join('\n\n'):'Query OK. مفيش صفوف للعرض.';
+    $('time').textContent=Math.round(performance.now()-t)+' ms ✓';
+  }catch(e){last=null;out.className='err';out.textContent='ERROR: '+e.message;$('time').textContent='✗'}
+  db.close();tab('o');
+}
+let saved;try{saved=localStorage.getItem('sqlcode2')}catch(e){}
+code.value=saved??SAMPLE;paint();
+code.oninput=paint;
+code.onkeydown=e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
+  else if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();code.setRangeText('  ',code.selectionStart,code.selectionEnd,'end');paint()}
+};
+$('run').onclick=run;for(const x in VIEWS)$('t'+x).onclick=()=>tab(x);
+$('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
+initSqlJs().then(s=>{SQL=s;$('run').disabled=false}).catch(()=>{$('out').textContent='محرك SQL ما اتحملش. اتأكد من النت وحدّث الصفحة.';tab('o')});
+const REF={
+'إنشاء وتعديل الجداول':{CREATE:'CREATE TABLE products(id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(50));',ALTER:'ALTER TABLE sales ADD note TEXT;',DROP:'DROP TABLE IF EXISTS products;',VIEW:'CREATE VIEW v AS SELECT productID, quantity FROM sales;',INDEX:'CREATE INDEX i_prod ON sales(productID);'},
+'البيانات':{INSERT:"INSERT INTO sales(productID,quantity,price,saleDate) VALUES (103,2,15,'2024-07-03');",UPDATE:'UPDATE sales SET quantity = 6 WHERE saleID = 1;',DELETE:'DELETE FROM sales WHERE saleID = 2;'},
+'الاستعلام':{WHERE:'SELECT * FROM sales WHERE price > 10;','ORDER BY':'SELECT * FROM sales ORDER BY price DESC LIMIT 5;',LIKE:"SELECT * FROM sales WHERE saleDate LIKE '2024-07%';",JOIN:'SELECT a.saleID, b.saleID FROM sales a INNER JOIN sales b ON a.productID = b.productID;',Subquery:'SELECT * FROM sales WHERE price > (SELECT AVG(price) FROM sales);'},
+'تحليل البيانات':{'ملخص':'SELECT COUNT(*) AS n, SUM(quantity*price) AS total, AVG(price) AS avg_price, MIN(price) AS min_price, MAX(price) AS max_price FROM sales;','GROUP BY':'SELECT productID, SUM(quantity*price) AS revenue FROM sales GROUP BY productID HAVING revenue > 0;',CASE:"SELECT saleID, CASE WHEN price >= 15 THEN 'high' ELSE 'low' END AS level FROM sales;",RANK:'SELECT productID, price, RANK() OVER (ORDER BY price DESC) AS rnk FROM sales;','إجمالي تراكمي':'SELECT saleDate, SUM(quantity*price) OVER (ORDER BY saleDate) AS running_total FROM sales;',CTE:'WITH t AS (SELECT productID, SUM(quantity) AS q FROM sales GROUP BY productID) SELECT * FROM t ORDER BY q DESC;'}};
+for(const g in REF){const h=document.createElement('h3');h.textContent=g;$('vr').append(h);
+  for(const k in REF[g]){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{code.value=code.value.trimEnd()+'\n\n'+REF[g][k];paint();tab('c')};$('vr').append(b)}}
+let written='';
+async function ai(kind){
+  const ans=$('ans'),q=$('ask').value.trim();
+  if(kind==='write'&&!q){ans.textContent='اكتب الأول إنت عايز إيه.';return}
+  const sample=window.claude?await window.claude.use('sample'):null;
+  if(!sample){ans.textContent='التحليل بالذكاء الاصطناعي مش متاح هنا. افتح الموقع من جوه Claude.';return}
+  const base='You are a precise SQL expert. Reply in Egyptian Arabic, plain text without Markdown. The code runs on SQLite with light MySQL compatibility.\n';
+  const prompt=base+(kind==='write'?'Write SQL for this request. Put ONLY the SQL between <sql> and </sql>, then explain briefly. Request: '+q+'\nExisting code and schema:\n'+code.value:'Analyze this SQL: explain each statement, point out errors with fixes, then performance and style tips. Code:\n'+code.value);
+  $('write').disabled=$('explain').disabled=true;$('use').hidden=true;ans.textContent='ثواني…';
+  try{
+    const r=await sample(prompt,{cache:false,onText:({text})=>ans.textContent=text});
+    ans.textContent=r.text+(r.truncated?'\n(الرد اتقطع)':'');
+    const m=kind==='write'&&r.text.match(/<sql>([\s\S]*?)<\/sql>/);
+    if(m){written=m[1].trim();$('use').hidden=false}
+  }catch(e){ans.textContent='التحليل ما تمش: '+(e.message||e.code)+'. جرّب تاني.'}
+  $('write').disabled=$('explain').disabled=false;
+}
+$('explain').onclick=()=>ai('explain');$('write').onclick=()=>ai('write');
+$('use').onclick=()=>{code.value=written;paint();tab('c')};
+const imported=[];let last=null;
+const q=n=>'"'+String(n).replace(/"/g,'""')+'"';
+function makeDb(){
+  const db=new SQL.Database();
+  const d=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString();
+  db.create_function('VERSION',()=>($('dialect').value==='mssql'?'Microsoft SQL Server':'MySQL')+' mode (simulated on SQLite)');
+  db.create_function('GETDATE',()=>d().slice(0,19).replace('T',' '));
+  db.create_function('LEN',x=>x===null?null:String(x).trimEnd().length);
+  db.create_function('DAY',x=>x?+String(x).slice(8,10):null);
+  db.create_function('NOW',()=>d().slice(0,19).replace('T',' '));
+  db.create_function('CURDATE',()=>d().slice(0,10));
+  db.create_function('YEAR',x=>x?+String(x).slice(0,4):null);
+  db.create_function('MONTH',x=>x?+String(x).slice(5,7):null);
+  for(const t of imported){db.run(`CREATE TABLE ${q(t.name)}(${t.cols.map((c,i)=>q(c)+' '+t.types[i])})`);const st=db.prepare(`INSERT INTO ${q(t.name)} VALUES(${t.cols.map(()=>'?')})`);t.rows.forEach(r=>st.run(r));st.free()}
+  db.run('PRAGMA foreign_keys=ON');return db;
+}
+function grid(box,title,r){const h=document.createElement('h3'),p=document.createElement('pre');h.textContent=title;h.dir='auto';p.className='box';p.textContent=r?ascii(r,{}):'مفيش صفوف.';box.append(h,p)}
+// mask strings and brackets so only top-level words are matched
+function mask(s){let d=0,quote='',o='';for(const c of s){let hide=d>0||quote;if(quote){if(c===quote)quote=''}else if(c==="'"||c==='"'){quote=c;hide=1}else if(c==='(')d++;else if(c===')'){d--;hide=d>0}o+=hide?'_':c}return o}
+function steps(){
+  const box=$('steps');box.textContent='';const db=makeDb();
+  try{
+    const sql=toMySQL(code.value),m=mask(sql),parts=[];let from=0;
+    for(let i=0;i<=m.length;i++)if(i===m.length||m[i]===';'){const x=sql.slice(from,i).trim();if(x)parts.push(x);from=i+1}
+    let n=parts.length-1;while(n>=0&&!/^select\b/i.test(parts[n]))n--;
+    if(n<0)throw Error('اكتب SELECT في المحرر الأول.');
+    parts.slice(0,n).forEach(x=>db.exec(x));
+    const sel=parts[n],k=mask(sel);
+    if(/\b(union|intersect|except)\b/i.test(k))throw Error('الشرح خطوة بخطوة مش بيدعم UNION لسه.');
+    const found=[...k.matchAll(/\b(from|where|group\s+by|having|order\s+by|limit)\b/gi)],c={};
+    found.forEach((f,i)=>c[f[1].toLowerCase().replace(/\s+/,' ')]=sel.slice(f.index,found[i+1]?.index));
+    if(!c.from)throw Error('الاستعلام مفيهوش FROM.');
+    const list=sel.slice(0,found[0].index),base=c.from+' '+(c.where||''),g=c['group by'];
+    const show=(t,x)=>grid(box,t,db.exec(x)[0]);
+    show('1. FROM و JOIN: كل الصفوف','SELECT * '+c.from);
+    let i=2;
+    if(c.where)show(i+++'. WHERE: فلترة الصفوف','SELECT * '+base);
+    if(g)show(i+++'. GROUP BY: ترتيب الصفوف حسب المجموعة','SELECT * '+base+' ORDER BY '+g.replace(/^group\s+by/i,''));
+    const agg=[list,base,g||'',c.having||''].join(' ');
+    show(i+++(c.having?'. HAVING و SELECT':'. SELECT')+': حساب الأعمدة',list+' '+agg.slice(list.length));
+    if(c['order by']||c.limit)show(i+'. ORDER BY و LIMIT: النتيجة النهائية',sel);
+  }catch(e){const p=document.createElement('p');p.textContent=e.message;box.append(p)}
+  db.close();
+}
+function erd(){
+  const db=makeDb(),box=$('erd');let err='';
+  try{db.exec(toMySQL(code.value))}catch(e){err=e.message}
+  const rows=x=>db.exec(x)[0]?.values||[];
+  const x=s=>esc(String(s)).replace(/"/g,'&quot;');
+  const T=rows("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").map(([n])=>({n,cols:rows(`PRAGMA table_info(${q(n)})`),fk:rows(`PRAGMA foreign_key_list(${q(n)})`)}));
+  let y=0,svg='';
+  T.forEach(t=>{t.y=y;const h=26+t.cols.length*18;svg+=`<rect x="1" y="${y+1}" width="250" height="${h}" rx="6" fill="none" stroke="currentColor"/><text x="10" y="${y+18}" font-weight="700">${x(t.n)}</text>`;
+    t.cols.forEach((c,i)=>{const f=t.fk.some(k=>k[3]===c[1]);svg+=`<text x="10" y="${y+40+i*18}">${x(c[1]+' '+c[2])}${c[5]?' (PK)':''}${f?' (FK)':''}</text>`});y+=h+16});
+  let n=0;T.forEach(t=>t.fk.forEach(k=>{const to=T.find(o=>o.n.toLowerCase()===k[2].toLowerCase());if(to){const w=290+15*n++;svg+=`<path d="M251 ${t.y+14} C${w} ${t.y+14} ${w} ${to.y+14} 251 ${to.y+14}" fill="none" stroke="var(--brand)" stroke-width="2"/><circle cx="254" cy="${to.y+14}" r="4" fill="var(--brand)"/>`}}));
+  box.innerHTML=T.length?`<svg width="${300+15*n}" height="${y}" fill="currentColor">${svg}</svg>`:'<p>مفيش جداول. اكتب CREATE TABLE في المحرر.</p>';
+  if(err){const p=document.createElement('p');p.textContent='ERROR: '+err;box.prepend(p)}
+  db.close();
+}
+let kind='bar';
+function chart(){
+  const box=$('chart');box.textContent='';
+  const col=last?last.columns.findIndex((c,i)=>i&&typeof last.values[0][i]==='number'):-1;
+  if(col<0){box.textContent='دوس Run على SELECT فيه عمود أسماء وعمود أرقام.';return}
+  const v=last.values.slice(0,40),nums=v.map(r=>Number(r[col])||0),max=Math.max(...nums.map(Math.abs))||1;
+  if(kind==='line'){const lo=Math.min(0,...nums),hi=Math.max(0,...nums),pts=nums.map((n,i)=>`${5+i*310/(v.length-1||1)},${155-(n-lo)/(hi-lo||1)*150}`);box.innerHTML=`<svg viewBox="0 0 320 160" width="100%"><polyline points="${pts.join(' ')}" fill="none" stroke="var(--brand)" stroke-width="2"/>${pts.map(p=>`<circle r="3" cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" fill="var(--brand)"/>`).join('')}</svg>`}
+  v.forEach((r,i)=>{const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('i'),c=document.createElement('b');d.className='row';a.textContent=r[0];b.style.width=Math.abs(nums[i])/max*50+'%';c.textContent=nums[i];d.append(a,...(kind==='bar'?[b]:[]),c);box.append(d)});
+}
+$('bar').onclick=()=>{kind='bar';chart()};$('line').onclick=()=>{kind='line';chart()};
+const SEED=`CREATE TABLE emp(id INTEGER PRIMARY KEY, name TEXT, dept TEXT, salary INTEGER);
+INSERT INTO emp VALUES(1,'Ali','IT',9000),(2,'Mona','HR',7000),(3,'Omar','IT',12000),(4,'Sara','Sales',8000),(5,'Nour','Sales',11000),(6,'Hany','IT',9000);`;
+const CH=[
+['هات أسماء موظفين قسم IT','SELECT name FROM emp WHERE dept=\'IT\''],
+['هات الاسم والمرتب مترتبين من الأعلى، ولو المرتب متساوي رتّب بالاسم','SELECT name,salary FROM emp ORDER BY salary DESC,name'],
+['هات كل قسم وعدد موظفينه','SELECT dept,COUNT(*) FROM emp GROUP BY dept'],
+['هات الأقسام اللي متوسط مرتبها أكبر من 9000','SELECT dept FROM emp GROUP BY dept HAVING AVG(salary)>9000'],
+['هات أسماء اللي مرتبهم أعلى من المتوسط','SELECT name FROM emp WHERE salary>(SELECT AVG(salary) FROM emp)'],
+['هات تاني أعلى مرتب (رقم واحد)','SELECT MAX(salary) FROM emp WHERE salary<(SELECT MAX(salary) FROM emp)'],
+['هات أعلى موظف مرتب في كل قسم: القسم والاسم والمرتب','SELECT dept,name,salary FROM emp e WHERE salary=(SELECT MAX(salary) FROM emp WHERE dept=e.dept)']];
+CH.forEach((c,i)=>$('pick').add(new Option('التحدي '+(i+1),i)));
+function pick(){$('qq').textContent=CH[$('pick').value][0];$('verdict').textContent='';$('sol').value=''}
+$('pick').onchange=pick;pick();$('data').textContent='emp(id, name, dept, salary)';
+$('check').onclick=()=>{
+  if(!SQL)return;const out=$('verdict'),sol=CH[$('pick').value][1];
+  const run=x=>{const db=new SQL.Database();try{db.run(SEED);return db.exec(x).pop()||{columns:[],values:[]}}finally{db.close()}};
+  try{
+    const mine=run(toMySQL($('sol').value)),ok=run(sol);
+    const norm=r=>{const a=r.values.map(v=>JSON.stringify(v));return(/order by/i.test(sol)?a:a.sort()).join()};
+    out.textContent=norm(mine)===norm(ok)?'إجابة صح ✅':mine.values.length!==ok.values.length?`غلط: المطلوب ${ok.values.length} صف وانت طلّعت ${mine.values.length}.`:mine.columns.length!==ok.columns.length?`غلط: المطلوب ${ok.columns.length} عمود وانت طلّعت ${mine.columns.length}.`:'غلط: القيم أو الترتيب مختلف.';
+  }catch(e){out.textContent='ERROR: '+e.message}
+};
+function parseCSV(t){const R=[];let r=[],v='',inq=false;const sep=t.split('\n')[0].includes(';')&&!t.split('\n')[0].includes(',')?';':',';
+  for(let i=0;i<t.length;i++){const c=t[i];if(inq){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else inq=false}else v+=c}else if(c==='"')inq=true;else if(c===sep){r.push(v);v=''}else if(c==='\n'){r.push(v);R.push(r);r=[];v=''}else if(c!=='\r')v+=c}
+  if(v||r.length){r.push(v);R.push(r)}return R}
+function addTable(name,R){
+  if(!R.length)return'';
+  name=name.replace(/[^\p{L}\p{N}_]+/gu,'_')||'data';if(/^\d/.test(name))name='t_'+name;
+  const seen={},cols=Array.from(R[0],(c,i)=>{let n=String(c??'').trim().replace(/[^\p{L}\p{N}_]+/gu,'_')||'col'+(i+1);const k=n.toLowerCase();seen[k]=(seen[k]||0)+1;return seen[k]>1?n+'_'+seen[k]:n});
+  const rows=R.slice(1).map(r=>cols.map((_,i)=>{let v=r[i];if(v&&typeof v==='object')v=v instanceof Date?v.toISOString().slice(0,10):v.result??v.text??(v.richText||[]).map(x=>x.text).join('');return v===''||v===undefined?null:v}));
+  const num=v=>v===null||typeof v==='number'||/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v);
+  const types=cols.map((_,i)=>rows.every(r=>num(r[i]))?'NUMERIC':'TEXT');
+  const at=imported.findIndex(t=>t.name.toLowerCase()===name.toLowerCase());if(at>=0)imported.splice(at,1);
+  imported.push({name,cols,types,rows});return`${name} (${rows.length} صف)`;
+}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const base=f.name.replace(/\.\w+$/,''),done=[];
+  try{
+    if(/\.csv$/i.test(f.name))done.push(addTable(base,parseCSV((await f.text()).replace(/^\uFEFF/,''))));
+    else{const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());wb.eachSheet(w=>{const R=[];w.eachRow(row=>R.push(row.values.slice(1)));done.push(addTable(w.name,R))})}
+    const n=imported[imported.length-1];if(!n)throw Error('الملف فاضي');
+    code.value=`SELECT * FROM ${n.name} LIMIT 20;`;paint();
+    $('imp').textContent='اتضاف: '+done.filter(Boolean).join('، ')+'. الاستعلام جاهز في المحرر، دوس Run.';
+  }catch(err){$('imp').textContent='الملف ما اتقراش: '+err.message}
+  e.target.value='';
+};
+function menu(open){$('menu').classList.toggle('open',open);$('menu').inert=!open;$('shade').hidden=!open;$('burger').setAttribute('aria-expanded',open)}
+$('close').onclick=()=>menu(false);
+$('burger').onclick=()=>menu(true);$('shade').onclick=()=>menu(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+for(const x in VIEWS)$('t'+x).addEventListener('click',()=>{menu(false);$('title').textContent=$('t'+x).dataset.t||'queries.sql'});
+$('run').addEventListener('click',()=>$('title').textContent='queries.sql');
+$('use').addEventListener('click',()=>$('title').textContent='queries.sql');
+$('vr').addEventListener('click',e=>{if(e.target.tagName==='BUTTON')$('title').textContent='queries.sql'});
+$('choose').onclick=()=>$('file').click();
+$('ti').addEventListener('click',()=>$('file').click());
+if(!window.claude)$('ta').hidden=true;
+const MS=SAMPLE.replace('INT PRIMARY KEY AUTO_INCREMENT','INT IDENTITY(1,1) PRIMARY KEY').replace('SELECT * FROM sales;','SELECT TOP 5 * FROM sales ORDER BY price DESC;');
+try{$('dialect').value=localStorage.getItem('dialect')||'mysql'}catch(e){}
+$('dialect').onchange=()=>{const ms=$('dialect').value==='mssql';if(code.value===(ms?SAMPLE:MS)){code.value=ms?MS:SAMPLE;paint()}try{localStorage.setItem('dialect',$('dialect').value)}catch(e){}};
 </script>
 </body>
 </html>
